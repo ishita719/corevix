@@ -39,8 +39,38 @@
       });
     }, { rootMargin: "0px 0px -60px 0px" });
     document.querySelectorAll(".reveal").forEach(function (el) {
-      if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("is-pending"); io.observe(el); }
+      if (el.getBoundingClientRect().top > window.innerHeight) {
+        var siblings = Array.prototype.filter.call(el.parentElement.children, function (c) { return c.classList.contains("reveal"); });
+        el.style.transitionDelay = Math.min(siblings.indexOf(el), 5) * 70 + "ms";
+        el.classList.add("is-pending"); io.observe(el);
+      }
     });
+  }
+
+  /* Count-up numbers in the hero */
+  if (!reduce) {
+    document.querySelectorAll("[data-count-to]").forEach(function (el) {
+      var to = parseFloat(el.dataset.countTo), dec = +(el.dataset.decimals || 0), suf = el.dataset.suffix || "", t0 = null;
+      function frame(t) {
+        if (!t0) t0 = t;
+        var p = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = (to * e).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  /* Gentle 3D tilt of the hero dashboard following the pointer */
+  var hero = document.querySelector(".hero"), mock = document.querySelector(".hero .mock");
+  if (hero && mock && !reduce && window.matchMedia("(pointer: fine)").matches) {
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      mock.style.setProperty("--ry", (-7 + x * 8).toFixed(2) + "deg");
+      mock.style.setProperty("--rx", (3 - y * 6).toFixed(2) + "deg");
+    });
+    hero.addEventListener("pointerleave", function () { mock.style.removeProperty("--ry"); mock.style.removeProperty("--rx"); });
   }
 
   /* Solutions filter */
