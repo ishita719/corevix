@@ -730,3 +730,80 @@ a.card:hover, .card--hover:hover, .product:hover, .quote-card:hover { transform:
   .rotator > span:not(.on) { display: none; }
   .hero-mark { transition: none; }
 }
+
+/* ==========================================================================
+   v4 motion layer: live hero, moving testimonials, tilt, transitions
+   ========================================================================== */
+
+/* Particle network behind the hero */
+.hero-net { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .8; }
+
+/* Live dashboard values */
+.mock-stats b { transition: color .3s; }
+.mock-stats b.bump { animation: bump .6s ease; }
+@keyframes bump { 30% { color: var(--teal); transform: translateY(-3px); } }
+.mock-chart i { transition: height .8s cubic-bezier(.2,.8,.2,1), background .4s; }
+.float-chip.fc-1.ping { animation: chip-ping .7s cubic-bezier(.34,1.56,.64,1), bob 6s ease-in-out infinite; }
+@keyframes chip-ping { 0% { transform: scale(1); } 40% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(255,122,26,.35), 0 18px 40px -12px rgba(0,0,0,.45); } 100% { transform: scale(1); } }
+
+/* Testimonials: two rows sliding in opposite directions */
+.t-rows { display: grid; gap: 20px; margin-top: 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.t-row { overflow: hidden; }
+.t-track { display: flex; width: max-content; animation: t-scroll 70s linear infinite; }
+.t-row--rev .t-track { animation-direction: reverse; animation-duration: 80s; }
+.t-rows:hover .t-track { animation-play-state: paused; }
+.t-set { display: flex; gap: 20px; padding-right: 20px; }
+.t-set .quote-card { width: 380px; flex: none; }
+@keyframes t-scroll { to { transform: translateX(-50%); } }
+@media (max-width: 640px) { .t-set .quote-card { width: 300px; } }
+
+/* Section headings: words slide up, underline grows */
+.split-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; margin-bottom: -.06em; }
+.split-word > span { display: inline-block; transition: transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--w) * 60ms); }
+.section-head h2::after { transition: transform .9s cubic-bezier(.65,0,.35,1) .3s; transform-origin: left; }
+.section-head--center h2::after { transform-origin: center; }
+.section-head.anim-pending .split-word > span { transform: translateY(105%); }
+.section-head.anim-pending h2::after { transform: scaleX(0); }
+.section-head .eyebrow { transition: opacity .6s, letter-spacing .8s; }
+.section-head.anim-pending .eyebrow { opacity: 0; letter-spacing: .4em; }
+
+/* Product cards tilt toward the cursor */
+.products { perspective: 1200px; }
+.product { transform-style: preserve-3d; }
+.product.is-tilting { transition: border-color .2s, box-shadow .25s, transform .1s linear; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(-4px); }
+.product.pop { animation: pop-in .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop-in { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+
+/* Industry icons float gently */
+.industry .icon-badge { animation: idle-float 4s ease-in-out infinite; }
+.industry:nth-child(even) .icon-badge { animation-delay: -2s; }
+.industry:nth-child(3n) .icon-badge { animation-delay: -1s; }
+@keyframes idle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* Magnetic buttons */
+.btn.is-magnetic { transition: transform .15s ease-out, background .15s, box-shadow .15s; }
+
+/* CTA band: moving gradient */
+.cta-band { background-size: 100% 100%, 220% 220%; animation: grad-move 12s ease-in-out infinite alternate; }
+@keyframes grad-move { from { background-position: 0 0, 0% 50%; } to { background-position: 0 0, 100% 50%; } }
+
+/* FAQ answers slide open */
+.faq details[open] p { animation: faq-in .4s cubic-bezier(.2,.8,.2,1); }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Page transitions */
+body { animation: page-in .5s ease both; }
+body.is-leaving { opacity: 0; transition: opacity .22s ease; }
+@keyframes page-in { from { opacity: 0; } }
+
+/* Trust items slide in on load */
+.trust-item { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+.trust-item:nth-child(2) { animation-delay: .1s; } .trust-item:nth-child(3) { animation-delay: .2s; } .trust-item:nth-child(4) { animation-delay: .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-net { display: none; }
+  .t-row { overflow-x: auto; }
+  .section-head.anim-pending .split-word > span, .section-head.anim-pending h2::after { transform: none; }
+  .section-head.anim-pending .eyebrow { opacity: 1; letter-spacing: .14em; }
+  body.is-leaving { opacity: 1; }
+}
