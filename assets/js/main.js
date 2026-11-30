@@ -47,18 +47,128 @@
     });
   }
 
-  /* Count-up numbers in the hero */
-  if (!reduce) {
-    document.querySelectorAll("[data-count-to]").forEach(function (el) {
-      var to = parseFloat(el.dataset.countTo), dec = +(el.dataset.decimals || 0), suf = el.dataset.suffix || "", t0 = null;
-      function frame(t) {
-        if (!t0) t0 = t;
-        var p = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - p, 3);
-        el.textContent = (to * e).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-        if (p < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
+  /* Code card: split into lines so they can type in */
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var lines = card.innerHTML.split("\n");
+    while (lines.length && !lines[0].trim()) lines.shift();
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    card.innerHTML = lines.map(function (l, i) { return '<span class="ln" style="--i:' + i + '">' + (l || " ") + "</span>"; }).join("");
+  });
+
+  /* Count-up numbers */
+  function countUp(el) {
+    var to = parseFloat(el.dataset.countTo), dec = +(el.dataset.decimals || 0), suf = el.dataset.suffix || "", t0 = null;
+    function frame(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * e).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* Trigger in-view animations: steps, code card, counters */
+  var targets = document.querySelectorAll(".steps, .code-card, [data-count-to]");
+  if (reduce || !("IntersectionObserver" in window)) {
+    targets.forEach(function (el) { el.classList.add("in-view"); });
+  } else {
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in-view");
+        if (en.target.dataset.countTo) countUp(en.target);
+        vio.unobserve(en.target);
+      });
+    }, { threshold: 0.3 });
+    targets.forEach(function (el) { vio.observe(el); });
+  }
+
+  /* Rotating word in the hero headline */
+  var rot = document.querySelector(".rotator");
+  if (rot && !reduce) {
+    var words = rot.children, idx = 0;
+    setInterval(function () {
+      var cur = words[idx]; idx = (idx + 1) % words.length; var next = words[idx];
+      cur.classList.remove("on"); cur.classList.add("out");
+      next.classList.remove("out"); next.classList.add("on");
+      setTimeout(function () { cur.classList.remove("out"); }, 600);
+    }, 2600);
+  }
+
+  /* Scroll progress bar */
+  var bar = document.createElement("div");
+  bar.className = "scroll-progress"; bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+  function progress() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = "scaleX(" + (h > 0 ? Math.min(window.scrollY / h, 1) : 0) + ")";
+  }
+  progress();
+  window.addEventListener("scroll", progress, { passive: true });
+
+  /* Cursor spotlight on cards */
+  if (window.matchMedia("(pointer: fine)").matches) {
+    document.addEventListener("pointermove", function (e) {
+      var card = e.target.closest && e.target.closest(".card, .product");
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", e.clientX - r.left + "px");
+      card.style.setProperty("--my", e.clientY - r.top + "px");
+    }, { passive: true });
+  }
+
+  /* Draggable logo mark: follows the pointer gently, can be dragged, springs home */
+  var mark = document.querySelector(".hero-mark");
+  if (mark) {
+    var start = null;
+    mark.addEventListener("pointerdown", function (e) {
+      start = { x: e.clientX, y: e.clientY };
+      mark.setPointerCapture(e.pointerId);
+      mark.classList.add("is-dragging", "was-dragged");
     });
+    mark.addEventListener("pointermove", function (e) {
+      if (!start) return;
+      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      mark.style.setProperty("--dx", dx + "px");
+      mark.style.setProperty("--dy", dy + "px");
+      mark.style.setProperty("--rot", Math.max(-35, Math.min(35, dx / 6)) + "deg");
+    });
+    function release() {
+      if (!start) return;
+      start = null;
+      mark.classList.remove("is-dragging");
+      mark.style.setProperty("--dx", "0px"); mark.style.setProperty("--dy", "0px"); mark.style.setProperty("--rot", "0deg");
+    }
+    mark.addEventListener("pointerup", release);
+    mark.addEventListener("pointercancel", release);
+    var heroEl = document.querySelector(".hero");
+    if (heroEl && !reduce) {
+      heroEl.addEventListener("pointermove", function (e) {
+        if (start) return;
+        var r = heroEl.getBoundingClientRect();
+        mark.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5) * -30 + "px");
+        mark.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5) * -30 + "px");
+      });
+    }
+  }
+
+  /* Intro splash: the logo draws itself once per visit */
+  var seen = false;
+  try { seen = sessionStorage.getItem("cvx-intro") === "1"; sessionStorage.setItem("cvx-intro", "1"); } catch (err) { seen = true; }
+  var brandSvg = document.querySelector(".brand svg");
+  if (!seen && !reduce && brandSvg) {
+    var intro = document.createElement("div");
+    intro.className = "intro"; intro.setAttribute("aria-hidden", "true");
+    intro.appendChild(brandSvg.cloneNode(true));
+    document.body.appendChild(intro);
+    var close = function () {
+      if (intro.classList.contains("is-done")) return;
+      intro.classList.add("is-done");
+      var fresh = brandSvg.cloneNode(true); brandSvg.replaceWith(fresh); // replay the header logo animation
+      setTimeout(function () { intro.remove(); }, 900);
+    };
+    intro.addEventListener("click", close);
+    setTimeout(close, 2100);
   }
 
   /* Gentle 3D tilt of the hero dashboard following the pointer */
