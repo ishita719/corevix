@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Corevix Technology — site styles
+   Corevix Enterprises — site styles
    Brand tokens follow the Corevix Brand Book v1.0 (Core Orbit identity).
    ========================================================================== */
 :root {
@@ -32,6 +32,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -675,10 +676,11 @@ a.card:hover, .card--hover:hover, .product:hover, .quote-card:hover { transform:
 @keyframes chip-in { from { opacity: 0; transform: scale(.6); } }
 
 /* Rotating word in the headline */
-.rotator { display: inline-grid; vertical-align: bottom; overflow: hidden; padding-bottom: .08em; }
-.rotator > span { grid-area: 1 / 1; opacity: 0; transform: translateY(70%); transition: opacity .45s, transform .55s cubic-bezier(.2,.8,.2,1); }
+.rotator { display: inline-grid; vertical-align: top; overflow: hidden; padding-bottom: .2em; margin-bottom: -.2em; }
+.rotator > span { grid-area: 1 / 1; opacity: 0; transform: translateY(110%); transition: opacity .35s, transform .55s cubic-bezier(.2,.8,.2,1); }
 .rotator > span.on { opacity: 1; transform: none; }
-.rotator > span.out { opacity: 0; transform: translateY(-70%); }
+.rotator > span.out { opacity: 0; transform: translateY(-110%); }
+.rotator em { display: inline-block; padding-bottom: .16em; margin-bottom: -.16em; }
 
 /* Button shine */
 .btn--primary { position: relative; overflow: hidden; isolation: isolate; }
@@ -807,3 +809,36 @@ body.is-leaving { opacity: 0; transition: opacity .22s ease; }
   .section-head.anim-pending .eyebrow { opacity: 1; letter-spacing: .14em; }
   body.is-leaving { opacity: 1; }
 }
+
+/* ==========================================================================
+   Dispatch load board + hero service shortcuts
+   ========================================================================== */
+.loads { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.loads li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "lane rate st" "eq rate st";
+  column-gap: 12px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px;
+}
+.loads li.is-new { animation: row-in .6s cubic-bezier(.2,.8,.2,1); border-color: var(--teal); background: #F2FAFB; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-10px); } }
+.loads .lane { grid-area: lane; display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loads .lane b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.loads .lane i { color: var(--teal); font-style: normal; flex: none; }
+.loads .eq { grid-area: eq; color: var(--graphite); font-size: 11.5px; }
+.loads .rate { grid-area: rate; font: 600 13px var(--font-display); color: var(--navy); font-variant-numeric: tabular-nums; }
+.st { grid-area: st; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.st--booked { background: #FFE9D9; color: #9A3412; }
+.st--intransit { background: var(--mist); color: var(--teal-deep); }
+.st--delivered { background: var(--cloud); color: var(--slate); }
+
+.hero-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 36px; }
+.hero-services a {
+  display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; text-decoration: none;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: var(--white);
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.hero-services a:hover { background: rgba(63,193,201,.12); border-color: var(--teal-bright); transform: translateY(-2px); color: var(--white); }
+.hero-services svg { width: 22px; height: 22px; color: var(--teal-bright); flex: none; }
+.hero-services b { display: block; font: 600 14px var(--font-display); }
+.hero-services small { display: block; font-size: 12px; color: var(--on-navy); }
+@media (max-width: 560px) { .hero-services { grid-template-columns: minmax(0, 1fr); } }
+.card .product-cat { margin-top: 4px; }

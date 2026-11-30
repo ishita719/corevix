@@ -1,9 +1,33 @@
-/* Corevix Technology — site behaviour (no dependencies) */
+/* Corevix Enterprises — site behaviour (no dependencies) */
 (function () {
   "use strict";
-  var WHATSAPP = "919243238242";
-  var EMAIL = "info@corevixtechnology.com";
+
+  /* ======================================================================
+     CONTACT DETAILS: fill these in. Anything left empty stays hidden.
+     email:    e.g. "hello@yourdomain.com"
+     phone:    shown as written, e.g. "+91 98765 43210"
+     whatsapp: digits only with country code, e.g. "919876543210"
+     ====================================================================== */
+  var CONTACT = {
+    email: "",
+    phone: "",
+    whatsapp: ""
+  };
+
   document.documentElement.classList.add("js");
+
+  /* Show configured contact details wherever the page asks for them */
+  var waLink = function (text) { return "https://wa.me/" + CONTACT.whatsapp + (text ? "?text=" + encodeURIComponent(text) : ""); };
+  document.querySelectorAll("[data-contact]").forEach(function (el) {
+    var kind = el.dataset.contact, value = CONTACT[kind];
+    if (!value) return;
+    var a = el.tagName === "A" ? el : el.querySelector("a");
+    if (a) {
+      a.href = kind === "email" ? "mailto:" + value : kind === "phone" ? "tel:" + value.replace(/[^\d+]/g, "") : waLink("Hello Corevix team, I would like to discuss your services.");
+      if (el.tagName !== "A") a.textContent = kind === "whatsapp" ? "+" + value : value;
+    }
+    el.hidden = false;
+  });
 
   /* Header: switch to light style after scrolling */
   var header = document.querySelector(".site-header");
@@ -235,20 +259,26 @@
         v("company") ? "Company: " + v("company") : "",
         v("country") ? "Country: " + v("country") : "",
         "Interested in: " + v("interest"),
-        v("budget") ? "Budget: " + v("budget") : "",
+        v("budget") ? "Fleet size: " + v("budget") : "",
         "",
         v("message")
       ].filter(function (l, i, arr) { return l !== "" || (arr[i - 1] !== ""); }).join("\n");
     }
     var status = form.querySelector(".form-status");
+    var channels = ["email", "whatsapp"].filter(function (c) { return CONTACT[c]; });
+    form.querySelectorAll("[data-send]").forEach(function (b) { b.hidden = !CONTACT[b.dataset.send]; });
+    if (!channels.length) {
+      var note = form.querySelector("[data-send-note]");
+      if (note) note.textContent = "Online enquiries open soon. Please check back shortly.";
+    }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!validate()) return;
-      var via = (e.submitter && e.submitter.value) || "whatsapp";
+      if (!validate() || !channels.length) return;
+      var via = (e.submitter && e.submitter.value) || channels[0];
       var text = compose();
       var url = via === "email"
-        ? "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Project enquiry from " + form.querySelector("#name").value.trim()) + "&body=" + encodeURIComponent(text)
-        : "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text);
+        ? "mailto:" + CONTACT.email + "?subject=" + encodeURIComponent("Enquiry from " + form.querySelector("#name").value.trim()) + "&body=" + encodeURIComponent(text)
+        : waLink(text);
       window.open(url, "_blank", "noopener");
       if (status) {
         status.textContent = via === "email"
@@ -311,28 +341,38 @@
     }
   }
 
-  /* Live dashboard: new orders keep arriving */
-  var liveSales = document.querySelector('[data-live="sales"]');
-  if (liveSales && !reduce) {
-    var sales = 48250, orders = 126, stock = 7;
-    var liveOrders = document.querySelector('[data-live="orders"]'), liveStock = document.querySelector('[data-live="stock"]');
-    var liveOrder = document.querySelector('[data-live="order"]'), chip = document.querySelector(".fc-1");
-    var bars = document.querySelectorAll('[data-live="chart"] i');
+  /* Live load board (sample data): new loads keep getting booked */
+  var loadList = document.querySelector('[data-live="loads"]');
+  if (loadList && !reduce) {
+    var lanes = [
+      ["Calgary, AB", "Vancouver, BC", "Reefer", 2600], ["Edmonton, AB", "Saskatoon, SK", "Flatbed", 1350],
+      ["Mississauga, ON", "Detroit, MI", "Dry van", 1250], ["Montreal, QC", "Halifax, NS", "Dry van", 3100],
+      ["Regina, SK", "Winnipeg, MB", "Reefer", 1500], ["Hamilton, ON", "Buffalo, NY", "Flatbed", 980],
+      ["Ottawa, ON", "Quebec City, QC", "Dry van", 1150], ["Vancouver, BC", "Seattle, WA", "Reefer", 1400]
+    ];
+    var count = 6, gross = 14820, li = 0;
+    var cEl = document.querySelector('[data-live="count"]'), gEl = document.querySelector('[data-live="gross"]');
+    var bookedEl = document.querySelector('[data-live="booked"]'), chip = document.querySelector(".fc-1");
     var bump = function (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); };
     setInterval(function () {
       if (document.hidden) return;
-      var amt = Math.round((Math.random() * 3200 + 450) / 10) * 10;
-      sales += amt; orders += 1;
-      liveSales.textContent = "₹" + sales.toLocaleString("en-IN"); bump(liveSales);
-      liveOrders.textContent = orders; bump(liveOrders);
-      if (Math.random() < .3) { stock = Math.max(2, stock + (Math.random() < .5 ? -1 : 1)); liveStock.textContent = stock; bump(liveStock); }
-      if (liveOrder) liveOrder.textContent = "₹" + amt.toLocaleString("en-IN") + " · just now";
+      var l = lanes[li++ % lanes.length];
+      count += 1; gross += l[3];
+      // age the existing rows: Booked -> In transit -> Delivered
+      loadList.querySelectorAll(".st").forEach(function (s) {
+        if (s.textContent === "In transit") { s.textContent = "Delivered"; s.className = "st st--delivered"; }
+        else if (s.textContent === "Booked") { s.textContent = "In transit"; s.className = "st st--intransit"; }
+      });
+      var row = document.createElement("li");
+      row.className = "is-new";
+      row.innerHTML = '<span class="lane"><b>' + l[0] + "</b><i>→</i><b>" + l[1] + '</b></span><span class="eq">' + l[2] + '</span><span class="rate">$' + l[3].toLocaleString("en-CA") + '</span><span class="st st--booked">Booked</span>';
+      loadList.insertBefore(row, loadList.firstChild);
+      while (loadList.children.length > 3) loadList.removeChild(loadList.lastChild);
+      cEl.textContent = count; bump(cEl);
+      gEl.textContent = gross.toLocaleString("en-CA"); bump(gEl);
+      if (bookedEl) bookedEl.textContent = l[0].split(",")[0] + " → " + l[1].split(",")[0];
       if (chip) { chip.classList.remove("ping"); void chip.offsetWidth; chip.classList.add("ping"); }
-      // shift bar heights left and add a new value at the end
-      var h = Array.prototype.map.call(bars, function (b) { return parseFloat(b.style.height); });
-      h.shift(); h.push(Math.round(55 + Math.random() * 40));
-      bars.forEach(function (b, i) { b.style.height = h[i] + "%"; });
-    }, 3200);
+    }, 3600);
   }
 
   /* Section headings: split words for a slide-up reveal */

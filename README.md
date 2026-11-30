@@ -1,18 +1,29 @@
-# Corevix Technology website
+# Corevix Enterprises website
 
-The marketing website for [corevixtechnology.com](https://corevixtechnology.com/): ready-to-deploy software, custom development, and how to get in touch.
+The marketing website for Corevix Enterprises, a digital services company in New Delhi offering:
+
+- **Truck dispatch** for carriers in Canada and the US
+- **Remote assistants** for admin, customer support and back-office work
+- **Software on demand**: web apps, mobile apps, dashboards and automation
 
 It is a static site with plain HTML, CSS and JavaScript. There is no build step, no framework and no dependencies, so it can be hosted anywhere.
+
+## Before going live
+
+1. **Add your contact details.** Open `assets/js/main.js` and fill in the `CONTACT` block at the top (email, phone, WhatsApp). Empty values stay hidden. The contact form only sends once at least an email or WhatsApp number is set.
+2. **Set your domain** in the page `<head>` tags if you want canonical URLs and a sitemap (see below).
+3. **Check the service details** (regions, equipment types, tools, pricing wording) match how you actually work.
 
 ## Pages
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home: hero, featured solutions, industries, delivery process, services, testimonials, FAQ |
-| `solutions.html` | All 10 ready-to-deploy solutions with an industry filter (`solutions.html#retail` opens filtered) |
-| `services.html` | Custom development services, engagement models, tech stack, project process |
-| `about.html` | Story, mission, vision, values and commitments |
-| `contact.html` | Enquiry form that sends the message by WhatsApp or email, plus direct contact details |
+| `index.html` | Home: hero with live load board, services, how dispatch works, who we work with, FAQ |
+| `truck-dispatch.html` | Truck dispatch services |
+| `remote-assistants.html` | Remote assistant services |
+| `custom-software.html` | Software on demand |
+| `about.html` | Story, mission, vision, values |
+| `contact.html` | Enquiry form (sends by email or WhatsApp) and contact details |
 | `404.html` | Page-not-found page |
 
 ## Structure
@@ -20,9 +31,9 @@ It is a static site with plain HTML, CSS and JavaScript. There is no build step,
 ```
 assets/
   css/styles.css   All styles. Brand colours and fonts are CSS variables at the top.
-  js/main.js       Header, mobile menu, solutions filter, contact form, scroll reveal
+  js/main.js       Contact details, menu, animations, live load board, contact form
   img/             Logo, favicons, social share image (og-image.png)
-robots.txt, sitemap.xml
+robots.txt
 ```
 
 ## Brand
@@ -34,9 +45,18 @@ The site follows the Corevix Brand Book v1.0 (Core Orbit logo):
 
 ## Common edits
 
-- **Contact details:** WhatsApp number and email are in `assets/js/main.js` (top) and in the footer and contact page of each HTML file.
-- **Prices and products:** each product is a `<article class="product">` block in `solutions.html` (and the featured ones in `index.html`).
-- **Header and footer:** repeated in each HTML file. Change all six files when you edit them.
+- **Header and footer** are repeated in each HTML file. Change all seven files when you edit them.
+- **The load board in the hero** uses sample lanes and rates, labelled as sample data. Edit them in `index.html` and in the `lanes` list in `assets/js/main.js`.
+
+## Domain, canonical URLs and sitemap
+
+Once you have a domain, add to each page's `<head>`:
+
+```html
+<link rel="canonical" href="https://yourdomain.com/page.html">
+```
+
+and create a `sitemap.xml` listing the pages.
 
 ## Preview locally
 
@@ -48,10 +68,10 @@ npx serve .
 
 ## Deploy
 
-Any static host works: GitHub Pages, Netlify, Vercel, Cloudflare Pages, or your current hosting via FTP.
+Any static host works: GitHub Pages, Netlify, Vercel, Cloudflare Pages, or regular web hosting via FTP.
 
-**GitHub Pages:** Settings → Pages → Source: *Deploy from a branch* → `main` / root. To use the custom domain, add it under *Custom domain* and point the domain's DNS to GitHub Pages. Do this only when you are ready to replace the current live site.
+**GitHub Pages:** Settings → Pages → Source: *Deploy from a branch* → `main` / root. Add your custom domain under *Custom domain* and point its DNS to GitHub Pages.
 
 ## The contact form
 
-The site has no server, so the form does not store anything. When a visitor submits it, the enquiry is composed and opened in WhatsApp (or their email app), ready to send to Corevix. To receive submissions directly in an inbox instead, connect a form service such as Formspree, Netlify Forms or Web3Forms.
+The site has no server, so the form does not store anything. When a visitor submits it, the enquiry is composed and opened in their email app or WhatsApp, ready to send to you. To receive submissions directly in an inbox instead, connect a form service such as Formspree, Netlify Forms or Web3Forms.
