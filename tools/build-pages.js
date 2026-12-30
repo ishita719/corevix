@@ -39,15 +39,26 @@ const scenes = {
       + `<path pathLength="1" d="M64 164L110 160L140 166L172 158L196 162L216 122L232 178L250 112L268 170L290 140L312 164L346 160L380 163L420 159L460 162L500 159L536 161" fill="none" stroke="#0B6E78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${A("draw", 0, .6)}/>`
       + tk.map(([a, b], i) => { const y = 222 + i * 62, t = .3 + i * .18; return `<g${A("show", .06 + i * .08, .22 + i * .08)}><path d="M48 ${y - 6}h504" stroke="#DCE7E9"/>` + T(48, y + 21, a, { z: 15, w: 650 }) + T(48, y + 41, b, { z: 13, c: "#5A6B7D" }) + box(452, y + 8, 100, 30, "#FFE8D6", 15) + T(502, y + 28, "Open", { z: 13, w: 600, c: "#8A3A00", a: "middle" }) + `<g${A("fade", t + .12, t + .24)}>` + box(452, y + 8, 100, 30, "#0B6E78", 15) + T(502, y + 28, "Resolved", { z: 13, w: 600, c: "#fff", a: "middle" }) + "</g></g>"; }).join("");
   },
+  // Sample figures: the five days add up to the "Resolved" total.
   web() {
-    return card(20, 30, 500, 360) + '<path d="M20 66h500" stroke="#C9D8DC"/>' + [40, 56, 72].map(x => `<circle cx="${x}" cy="48" r="4.5" fill="#C9D8DC"/>`).join("") + box(96, 39, 230, 18, "#F1F7F7", 9)
-      + box(36, 82, 104, 292, "#0B1F3A", 6, A("y", 0, .2)) + [0, 1, 2, 3, 4].map(i => box(52, 104 + i * 28, [56, 70, 48, 64, 52][i], 7, i ? "#6F8299" : "#A9E2DE", 3, A("x", .16 + i * .03, .3 + i * .03))).join("")
-      + `<g${A("show", .2, .36)}>` + T(160, 104, "Client portal", { z: 17, w: 700 }) + "</g>"
-      + [0, 1, 2].map(i => `<g${A("show", .28 + i * .07, .44 + i * .07)}>` + box(160 + i * 116, 122, 104, 66, i === 1 ? "#0B6E78" : "#E9F3F3", 6) + box(172 + i * 116, 138, 44, 7, i === 1 ? "#A9E2DE" : "#8DA3AE", 3) + box(172 + i * 116, 156, 64, 14, i === 1 ? "#fff" : "#0B1F3A", 3) + "</g>").join("")
-      + `<g${A("show", .46, .6)}>` + box(160, 202, 336, 172, "#fff", 6, ' stroke="#DCE7E9"') + "</g>" + [238, 274, 310, 346].map(y => `<path d="M176 ${y}h304" stroke="#E9F3F3"${A("fade", .5, .62)}/>`).join("")
-      + `<path pathLength="1" d="M176 340C210 330 224 296 258 300S310 330 342 292S410 262 480 230" fill="none" stroke="#0B6E78" stroke-width="3.5" stroke-linecap="round"${A("draw", .54, .86)}/>`
-      + `<g${A("rise", .62, .9)}>` + box(436, 158, 140, 262, "#0B1F3A", 20) + box(443, 165, 126, 248, "#fff", 14) + box(486, 171, 40, 6, "#0B1F3A", 3) + T(456, 204, "Portal", { z: 14, w: 700 }) + box(456, 216, 100, 46, "#0B6E78", 6) + box(466, 228, 34, 6, "#A9E2DE", 3) + box(466, 242, 54, 9, "#fff", 3)
-      + [0, 1, 2].map(i => box(456, 274 + i * 34, 100, 26, "#E9F3F3", 5) + box(466, 284 + i * 34, [52, 66, 44][i], 6, "#8DA3AE", 3)).join("") + box(456, 380, 100, 22, "#E8650A", 6) + "</g>";
+    const grey = "#43566A", days = [["Mon", 6], ["Tue", 9], ["Wed", 8], ["Thu", 12], ["Fri", 13]];
+    const px = i => 208 + i * 54, py = v => 344 - v * 6;
+    const show = (a, b, s) => `<g${A("show", a, b)}>${s}</g>`;
+    const total = days.reduce((n, d) => n + d[1], 0);
+    return card(20, 30, 500, 360) + '<path d="M20 66h500" stroke="#C9D8DC"/>' + [40, 56, 72].map(x => `<circle cx="${x}" cy="48" r="4.5" fill="#C9D8DC"/>`).join("")
+      + box(96, 38, 230, 20, "#F1F7F7", 10) + T(110, 53, "Your company portal", { z: 13, c: grey })
+      + box(36, 82, 108, 292, "#0B1F3A", 6, A("y", 0, .16))
+      + ["Dashboard", "Requests", "Documents", "Reports", "Team"].map((t, i) => show(.12 + i * .03, .24 + i * .03, (i ? "" : box(42, 92, 96, 30, "#0B6E78", 5)) + T(52, 112 + i * 34, t, { z: 15, w: i ? 500 : 650, c: i ? "#D5E0EA" : "#fff" }))).join("")
+      + show(.2, .32, T(160, 104, "Client portal", { z: 18, w: 700 }) + T(496, 104, "Sample data", { z: 13, c: grey, a: "end" }))
+      + [["Open", 7], ["Resolved", total], ["Due today", 3]].map(([t, v], i) => show(.26 + i * .06, .4 + i * .06, box(160 + i * 116, 118, 104, 68, i === 1 ? "#0B6E78" : "#E9F3F3", 6) + T(172 + i * 116, 140, t, { z: 14, c: i === 1 ? "#fff" : grey }) + T(172 + i * 116, 172, v, { z: 26, w: 700, c: i === 1 ? "#fff" : "#0B1F3A" }))).join("")
+      + show(.42, .54, box(160, 198, 336, 176, "#fff", 6, ' stroke="#DCE7E9"') + T(174, 222, "Requests resolved this week", { z: 15, w: 650 })
+        + [0, 5, 10, 15].map(v => `<path d="M198 ${py(v)}h238" stroke="#DCE7E9"/>` + T(190, py(v) + 4, v, { z: 12, c: grey, a: "end" })).join("")
+        + days.map(([d], i) => T(px(i), 364, d, { z: 13, c: grey, a: "middle" })).join(""))
+      + `<path pathLength="1" d="M${days.map(([, v], i) => px(i) + " " + py(v)).join("L")}" fill="none" stroke="#0B6E78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${A("draw", .5, .78)}/>`
+      + days.map(([, v], i) => show(.5 + i * .05, .6 + i * .05, `<circle cx="${px(i)}" cy="${py(v)}" r="4.5" fill="#fff" stroke="#0B6E78" stroke-width="2.5"/>` + T(px(i), py(v) - 10, v, { z: 13, w: 700, a: "middle" }))).join("")
+      + `<g${A("rise", .66, .92)}>` + box(446, 196, 142, 236, "#0B1F3A", 20) + box(452, 202, 130, 224, "#fff", 15) + box(497, 207, 40, 5, "#0B1F3A", 2.5) + T(464, 234, "Requests", { z: 16, w: 700 })
+      + [["Password reset", "Resolved", "#0B6E78"], ["New user", "In progress", "#8A3A00"], ["Monthly report", "Due today", "#0B1F3A"]].map(([t, s, c], i) => `<path d="M464 ${246 + i * 44}h106" stroke="#DCE7E9"/>` + T(464, 264 + i * 44, t, { z: 14, w: 600 }) + T(464, 281 + i * 44, s, { z: 13, w: 600, c })).join("")
+      + box(464, 384, 106, 30, "#FF8A33", 6) + T(517, 404, "New request", { z: 14, w: 650, a: "middle" }) + "</g>";
   },
   auto() {
     const n = [[24, 60, "New request"], [226, 60, "Check details"], [428, 60, "Assign owner"], [428, 188, "Update records"], [226, 188, "Notify client"], [24, 188, "Add to report"]];
@@ -58,7 +69,7 @@ const scenes = {
       + `<g${A("show", .9, 1)}>` + T(300, 306, "One request in. Every step handled.", { z: 17, w: 600, c: "#fff", a: "middle" }) + "</g></g>";
   }
 };
-const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
+const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${k === "web" ? ' data-small="150 72 442 364"' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
 
 /* ---- Content ---------------------------------------------------------------- */
 const S = [

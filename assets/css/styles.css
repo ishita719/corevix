@@ -237,3 +237,4 @@ a.row:hover h3 { font-stretch: 125%; }
   .hint, .pause, .runner { display: none; }
 }
 .scene text { font-family: Archivo, sans-serif; }
+@media (max-width: 640px) { [data-small] > rect:first-child { stroke: none; } }
