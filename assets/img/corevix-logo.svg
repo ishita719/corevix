@@ -1,6 +1,6 @@
 <svg viewBox="0 0 262 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corevix Enterprises">
-  <path class="logo-ring" pathLength="100" d="M48.85 46.14 A22 22 0 1 1 48.85 17.86" fill="none" stroke="#1A3766" stroke-width="9" stroke-linecap="round"/>
-  <circle class="logo-core" cx="32" cy="32" r="7" fill="#FF7A1A"/><g class="logo-orbit"><circle class="logo-dot2" cx="59" cy="32" r="3.6" fill="#2B67BD"/></g>
-  <text class="logo-word" x="82" y="36" font-family="Sora, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="38" letter-spacing="-0.8" fill="#1A3766">corevix</text>
+  <path class="logo-ring" pathLength="100" d="M48.85 46.14 A22 22 0 1 1 48.85 17.86" fill="none" stroke="#11296B" stroke-width="9" stroke-linecap="round"/>
+  <circle class="logo-core" cx="32" cy="32" r="7" fill="#FF7A1A"/><g class="logo-orbit"><circle class="logo-dot2" cx="59" cy="32" r="3.6" fill="#1D3F94"/></g>
+  <text class="logo-word" x="82" y="36" font-family="Sora, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="38" letter-spacing="-0.8" fill="#11296B">corevix</text>
   <text class="logo-sub" x="84" y="53" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="8.6" letter-spacing="3.5" fill="#4D5663">ENTERPRISES</text>
 </svg>

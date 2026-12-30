@@ -18,33 +18,34 @@ const LEDE = "Corevix Enterprises delivers dedicated technical support, scalable
 const logo = (ink, sub, dot) => `<svg viewBox="0 0 262 64" role="img" aria-label="${BRAND}"><path d="M48.85 46.14 A22 22 0 1 1 48.85 17.86" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#FF7A1A"/><circle cx="59" cy="32" r="3.6" fill="${dot}"/><text x="82" y="36" font-family="Sora, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="38" letter-spacing="-0.8" fill="${ink}">corevix</text><text x="84" y="53" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="8.6" letter-spacing="3.5" fill="${sub}">ENTERPRISES</text></svg>`;
 
 /* ---- Service pictures, drawn finished. main.js plays each part over its data-t window (0 to 1). ---- */
-const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.z || 14}" font-weight="${o.w || 500}" fill="${o.c || "#1A3766"}"${o.a ? ` text-anchor="${o.a}"` : ""}${o.x || ""}>${s}</text>`;
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.z || 14}" font-weight="${o.w || 500}" fill="${o.c || "#11296B"}"${o.a ? ` text-anchor="${o.a}"` : ""}${o.x || ""}>${s}</text>`;
 const A = (kind, a, b) => ` data-a="${kind}" data-t="${a},${b}"`;
 const box = (x, y, w, h, c, r = 0, x2 = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"${x2}/>`;
 // soft shadow from stacked shapes: lighter to animate than a blur filter
-const shadow = (x, y, w, h, r) => [12, 10, 8, 6, 4, 2].map(g => box(x - g, y - g + 8, w + 2 * g, h + 2 * g, "#1A3766", r + g, ' opacity=".025"')).join("");
+const shadow = (x, y, w, h, r) => [12, 10, 8, 6, 4, 2].map(g => box(x - g, y - g + 8, w + 2 * g, h + 2 * g, "#11296B", r + g, ' opacity=".025"')).join("");
 const card = (x, y, w, h) => shadow(x, y, w, h, 14) + box(x, y, w, h, "#fff", 14, ' stroke="#D8DFE8"');
-const tickIcon = (x, y, a, b) => `<g${A("show", a, b)}><circle cx="${x}" cy="${y}" r="10" fill="#2B67BD"/><path d="M${x - 4.5} ${y + .5}l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const tickIcon = (x, y, a, b) => `<g${A("show", a, b)}><circle cx="${x}" cy="${y}" r="10" fill="#1D3F94"/><path d="M${x - 4.5} ${y + .5}l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 const scenes = {
+  // Our own company record, tidied field by field: what arrives on the left, what we hand back on the right.
   ops() {
-    const jobs = ["Client records", "Document checks", "Follow-ups", "Daily report"], bars = [46, 62, 54, 78, 70, 92, 84, 108];
-    return card(20, 20, 560, 400) + T(48, 60, "Daily operations", { z: 19, w: 700 }) + T(552, 60, "Sample view", { z: 13, c: "#5E697A", a: "end" })
-      + jobs.map((j, i) => { const y = 100 + i * 38, t = .04 + i * .11; return T(48, y + 5, j) + box(200, y - 4, 300, 8, "#E3E9F1", 4) + box(200, y - 4, 300, 8, "#2B67BD", 4, A("x", t, t + .3)) + tickIcon(540, y, t + .28, t + .36); }).join("")
-      + '<path d="M48 384h504" stroke="#C8D1DD"/>' + bars.map((h, i) => box(60 + i * 62, 384 - h, 34, h, i === 7 ? "#1A3766" : "#CED9E7", 3, A("y", .4 + i * .045, .66 + i * .045))).join("")
-      + `<path pathLength="1" d="M${bars.map((h, i) => `${77 + i * 62} ${372 - h}`).join("L")}" fill="none" stroke="#E8650A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${A("draw", .55, .98)}/>`;
+    const f = [["Company", "corevix  enterprises", BRAND], ["Phone", PHONE.replace(/^\+91|\D/g, ""), PHONE], ["Email", "CorevixEnterprises@GMAIL.com", EMAIL], ["Office", "sec 47 gurugram", "Sector 47, Gurugram"], ["Founded", "06/26", "June 2026"]];
+    return card(8, 8, 584, 424) + T(34, 50, "Company record", { z: 23, w: 700 }) + T(34, 86, "As received", { z: 16, c: "#566273" }) + T(286, 86, "After our check", { z: 16, w: 650, c: "#1D3F94" })
+      + box(272, 98, 306, 270, "#EEF2F9", 10)
+      + f.map(([k, raw, ok], i) => { const y = 104 + i * 53, t = .06 + i * .16; return `<path d="M34 ${y + 48}h544" stroke="#DBE2EA"/>` + T(34, y + 17, k, { z: 13, c: "#566273" }) + T(34, y + 37, raw, { z: 15, c: "#475366", x: ' xml:space="preserve" font-family="Consolas, Menlo, monospace"' }) + `<g${A("show", t, t + .14)}>` + T(286, y + 32, ok, { z: 17, w: 650 }) + `<circle cx="558" cy="${y + 26}" r="10" fill="#1D3F94"/><path d="M553.500 ${y + 26.5}l3 3 6-6.500" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`; }).join("")
+      + box(34, 392, 310, 8, "#E3E9F1", 4) + box(34, 392, 310, 8, "#1D3F94", 4, A("x", .06, .86)) + `<g${A("show", .86, .96)}>` + T(578, 402, f.length + " of " + f.length + " fields checked", { z: 17, w: 650, a: "end" }) + "</g>";
   },
+  // Measured in the visitor's own browser by main.js. Nothing here is a sample.
   support() {
-    const tk = [["Email sign-in", "Account access"], ["Slow connection", "Network"], ["New user setup", "Administration"]];
-    return card(20, 20, 560, 400) + T(48, 60, "Helpdesk", { z: 19, w: 700 }) + T(552, 60, "Sample view", { z: 13, c: "#5E697A", a: "end" })
-      + box(48, 82, 504, 116, "#F1F4F7", 8) + T(64, 106, "System response", { z: 13, c: "#475366" })
-      + '<path d="M64 172h472" stroke="#C8D1DD" stroke-dasharray="3 5"/>'
-      + `<path pathLength="1" d="M64 164L110 160L140 166L172 158L196 162L216 122L232 178L250 112L268 170L290 140L312 164L346 160L380 163L420 159L460 162L500 159L536 161" fill="none" stroke="#2B67BD" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${A("draw", 0, .6)}/>`
-      + tk.map(([a, b], i) => { const y = 222 + i * 62, t = .3 + i * .18; return `<g${A("show", .06 + i * .08, .22 + i * .08)}><path d="M48 ${y - 6}h504" stroke="#DBE2EA"/>` + T(48, y + 21, a, { z: 15, w: 650 }) + T(48, y + 41, b, { z: 13, c: "#5E697A" }) + box(452, y + 8, 100, 30, "#FFE8D6", 15) + T(502, y + 28, "Open", { z: 13, w: 600, c: "#8A3A00", a: "middle" }) + `<g${A("fade", t + .12, t + .24)}>` + box(452, y + 8, 100, 30, "#2B67BD", 15) + T(502, y + 28, "Resolved", { z: 13, w: 600, c: "#fff", a: "middle" }) + "</g></g>"; }).join("");
+    const row = (i, k, id) => { const y = 246 + i * 58; return `<g${A("show", .3 + i * .16, .46 + i * .16)}><path d="M34 ${y}h532" stroke="#DBE2EA"/>` + T(34, y + 36, k, { z: 19 }) + T(538, y + 35, "Checking", { z: 19, w: 650, a: "end", x: ` data-live="${id}"` }) + `<circle cx="558" cy="${y + 29}" r="6" fill="#B8C3D1" data-lamp="${id}"/></g>`; };
+    return card(8, 8, 584, 424) + T(34, 50, "Live check of this website", { z: 23, w: 700 }) + T(566, 50, "", { z: 16, c: "#566273", a: "end", x: ' data-live="at"' })
+      + box(34, 70, 532, 152, "#11296B", 10) + T(52, 98, "Response time", { z: 18, c: "#CCD4E1" }) + T(548, 104, "", { z: 28, w: 700, c: "#fff", a: "end", x: ' data-live="ping"' })
+      + '<path d="M52 128h496M52 164h496M52 200h496" stroke="#fff" stroke-opacity=".13"/><path class="ping-fill" fill="#86A6F0" fill-opacity=".16"/><path class="ping-line" fill="none" stroke="#C5D5FC" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><circle class="ping-dot" r="5" fill="#FF8A33" opacity="0"/>'
+      + row(0, "Connection", "link") + row(1, "Page ready in", "load") + row(2, "Files loaded", "files");
   },
   // Real details only: our services, contact details and stages, plus live local times (set in main.js).
   // Real details only: our services, contact details and stages, plus live local times (set in main.js).
   web() {
-    const ink = "#1A3766", blue = "#2B67BD", grey = "#566273", rule = "#E0E6ED";
+    const ink = "#11296B", blue = "#1D3F94", grey = "#566273", rule = "#E0E6ED";
     const show = (a, b, s) => `<g${A("show", a, b)}>${s}</g>`;
     const icon = (x, y, d, c, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="${d}" fill="none" stroke="${c}" stroke-width="${1.6 / s}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const I = {
@@ -76,8 +77,8 @@ const scenes = {
   auto() {
     const n = [[24, 60, "New request"], [226, 60, "Check details"], [428, 60, "Assign owner"], [428, 188, "Update records"], [226, 188, "Notify client"], [24, 188, "Add to report"]];
     const links = ["M172 88H226", "M374 88H428", "M502 116V188", "M428 216H374", "M226 216H172"];
-    return '<g transform="translate(0 40)">' + links.map((d, i) => `<path d="${d}" stroke="#7E9CC9" stroke-width="2" fill="none"/><path pathLength="1" d="${d}" stroke="#BFD9FA" stroke-width="3" fill="none"${A("draw", .1 + i * .17, .2 + i * .17)}/>`).join("")
-      + n.map(([x, y, t], i) => box(x, y, 148, 56, "#24477F", 8, ' stroke="#7E9CC9"') + T(x + 74, y + 34, t, { z: 15, w: 600, c: "#CCD4E1", a: "middle" }) + `<g${A("fade", i * .17, .08 + i * .17)}>` + box(x, y, 148, 56, "#fff", 8) + T(x + 74, y + 34, t, { z: 15, w: 650, a: "middle" }) + "</g>").join("")
+    return '<g transform="translate(0 40)">' + links.map((d, i) => `<path d="${d}" stroke="#7C97D3" stroke-width="2" fill="none"/><path pathLength="1" d="${d}" stroke="#C5D5FC" stroke-width="3" fill="none"${A("draw", .1 + i * .17, .2 + i * .17)}/>`).join("")
+      + n.map(([x, y, t], i) => box(x, y, 148, 56, "#1A3A86", 8, ' stroke="#7C97D3"') + T(x + 74, y + 34, t, { z: 15, w: 600, c: "#CCD4E1", a: "middle" }) + `<g${A("fade", i * .17, .08 + i * .17)}>` + box(x, y, 148, 56, "#fff", 8) + T(x + 74, y + 34, t, { z: 15, w: 650, a: "middle" }) + "</g>").join("")
       + `<circle class="runner" r="6" fill="#FF8A33"><animateMotion dur="7s" repeatCount="indefinite" path="M172 88H226M374 88H428M502 116V188M428 216H374M226 216H172"/></circle>`
       + `<g${A("show", .9, 1)}>` + T(300, 306, "One request in. Every step handled.", { z: 17, w: 600, c: "#fff", a: "middle" }) + "</g></g>";
   }
@@ -107,7 +108,7 @@ const clock = '<svg class="clock" viewBox="0 0 220 220" aria-hidden="true"><defs
   + '<circle cx="110" cy="110" r="106" fill="url(#rim)"/><circle cx="110" cy="110" r="97" fill="url(#rim2)"/><circle cx="110" cy="110" r="93" fill="url(#dial)"/>'
   + Array.from({ length: 60 }, (_, i) => `<path d="M110 ${i % 5 ? "22v5" : "21v10"}" stroke="#1B2533" stroke-width="${i % 5 ? 1 : 3}" transform="rotate(${i * 6} 110 110)"/>`).join("")
   + Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${(110 + 66 * Math.sin(a)).toFixed(1)}" y="${(110 - 66 * Math.cos(a) + 6.5).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="600" fill="#1B2533">${i + 1}</text>`; }).join("")
-  + '<g transform="translate(84 74) scale(.2)" fill="none"><path d="M48.850 46.140A22 22 0 1 1 48.850 17.860" stroke="#1A3766" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#FF7A1A"/></g><text x="98" y="84.500" font-size="10" font-weight="600" font-family="Sora, Arial, sans-serif" fill="#1A3766">corevix</text>'
+  + '<g transform="translate(84 74) scale(.2)" fill="none"><path d="M48.850 46.140A22 22 0 1 1 48.850 17.860" stroke="#11296B" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#FF7A1A"/></g><text x="98" y="84.500" font-size="10" font-weight="600" font-family="Sora, Arial, sans-serif" fill="#11296B">corevix</text>'
   + '<g class="casts"><path class="hand" d="M106 122l1.500-60h5l1.500 60z" fill="#1B2533"/></g><g class="casts"><path class="hand" d="M107 126l1.500-90h3l1.500 90z" fill="#1B2533"/></g><g class="casts"><g class="hand"><path d="M109.200 136h1.600l-.300-108h-1z" fill="#D9480F"/><rect x="107.500" y="124" width="5" height="16" rx="2.500" fill="#D9480F"/></g></g>'
   + '<circle cx="110" cy="110" r="5.500" fill="#D9480F"/><circle cx="110" cy="110" r="2" fill="#7A2A08"/><path d="M28 96A83 83 0 0 1 150 37C118 52 62 62 28 96z" fill="url(#glass)"/></svg>';
 
@@ -161,12 +162,12 @@ function page(file, title, desc, main) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${title}</title>
   <meta name="description" content="${desc}">${SITE && file !== "404.html" ? `\n  <link rel="canonical" href="${SITE}/${file === "index.html" ? "" : file}">` : ""}
-  <meta name="theme-color" content="#1A3766">
+  <meta name="theme-color" content="#11296B">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="${BRAND}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
-  <meta property="og:image" content="${SITE ? SITE + "/" : ""}assets/img/og-image.png">
+  <meta property="og:image" content="${SITE ? SITE + "/" : ""}assets/img/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -181,7 +182,7 @@ function page(file, title, desc, main) {
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="rail">
-    <a class="logo" href="index.html" aria-label="${BRAND} home">${logo("#1A3766", "#374356", "#2B67BD")}</a>
+    <a class="logo" href="index.html" aria-label="${BRAND} home">${logo("#11296B", "#374356", "#1D3F94")}</a>
     <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false">Menu</button>
     <div class="menu" id="menu">
       <nav aria-label="Main">
@@ -200,24 +201,27 @@ ${main}
 
   <footer class="foot navy">
     <div class="foot-cols">
-      <div class="foot-brand"><a href="index.html" aria-label="${BRAND} home">${logo("#fff", "#CBD3DF", "#6FA8F5")}</a><p>IT services and back-end operational support for overseas corporate clients.</p></div>
+      <div class="foot-brand"><a href="index.html" aria-label="${BRAND} home">${logo("#fff", "#CBD3DF", "#7D9DF7")}</a><p>IT services and back-end operational support for overseas corporate clients.</p></div>
       <div><h2>Services</h2>${S.map(s => `<a href="${s.file}">${s.name}</a>`).join("")}</div>
       <div><h2>Company</h2><a href="about.html">About us</a><a href="index.html#how-it-works">How we work</a><a href="index.html#faq">Questions</a><a href="contact.html">Contact</a></div>
-      <div><h2>Reach us</h2><a href="${TEL}">${PHONE}</a><a href="mailto:${EMAIL}">${EMAIL}</a><p>GS-182, Ground Floor, Malibu Town,<br>Sector 47, Gurugram, India</p></div>
+      <div><h2>Reach us</h2><a href="${TEL}">${PHONE}</a><a href="mailto:${EMAIL}">${EMAIL.replace("@", "<wbr>@")}</a><p>GS-182, Ground Floor, Malibu Town,<br>Sector 47, Gurugram, India</p></div>
     </div>
     <p class="legal">© 2026 ${BRAND}. MSME registered and GST compliant.</p>
   </footer>
+  <script src="assets/js/lights.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>
 `);
 }
 
+// a server room picture with its status lights (assets/js/lights.js) blinking on top
+const room = (name, w, h, phone) => `<div class="room" aria-hidden="true"><div class="view" style="--r:${w} / ${h};--k:${(w / h).toFixed(4)}"><picture>${phone ? `<source media="(max-width: 640px)" srcset="assets/img/${phone}.webp">` : ""}<img src="assets/img/${name}.webp" width="${w}" height="${h}" alt=""${phone ? ' fetchpriority="high"' : ' loading="lazy"'}></picture><canvas data-lights="${name}"${phone ? ` data-phone="${phone}"` : ""}></canvas></div></div>`;
 const cta = h => `
     <section class="cta blue">
       <h2 class="stretch">${h}</h2>
       <div class="cta-links"><a class="btn" href="contact.html">Send an enquiry</a><a class="big-link" href="${TEL}">${PHONE}</a><a class="big-link" href="mailto:${EMAIL}">${EMAIL}</a></div>
-      ${orbit}
+      ${room("rack", 1500, 940)}
     </section>`;
 const rows = a => `<div class="rows">${a.map(([h, p, href]) => href ? `<a class="row" href="${href}"><h3>${h}</h3><p>${p}</p></a>` : `<div class="row"><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>`;
 
@@ -228,11 +232,8 @@ page("index.html", "Corevix Enterprises | IT Services &amp; Back-End Operations"
         <p>${LEDE}</p>
         <div class="btns"><a class="btn" href="contact.html">Talk to us</a><a class="btn btn-line" href="#services">See our services</a></div>
       </div>
-      <div class="globe">
-        <canvas role="img" aria-label="A slowly turning globe showing real daylight, with lines from Gurugram to New York, London, Dubai and Tokyo and the local time in each city."></canvas>
-        <p class="hint">Live daylight and local times. Drag to turn.</p>
-        <button class="pause" type="button" aria-pressed="false">Pause</button>
-      </div>
+      ${room("room", 2000, 1094, "room-phone")}
+      <button class="pause" type="button" aria-pressed="false">Pause</button>
     </section>
 
     <nav class="dock" aria-label="Our services">
@@ -273,6 +274,11 @@ ${S.map(s => `      <section class="panel" id="${s.k}" aria-label="${s.name}">
       <div class="zones-head">
         <h2 class="stretch">Support that fits your time zone</h2>
         <p>Slide the line through the day to see how office hours around the world meet ours in Gurugram.</p>
+      </div>
+      <div class="globe navy">
+        <canvas role="img" aria-label="A slowly turning globe showing real daylight, with lines from Gurugram to New York, London, Dubai and Tokyo and the local time in each city."></canvas>
+        <p class="hint">Live daylight and local times. Drag to turn.</p>
+        <button class="pause" type="button" aria-pressed="false">Pause</button>
       </div>
       <div class="band">
 ${cities.map(([c, z]) => `        <div class="city${c === "Gurugram" ? " home" : ""}" data-tz="${z}"><b>${c}</b><div class="day"></div><span class="t">--:--</span></div>`).join("\n")}

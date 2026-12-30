@@ -100,9 +100,9 @@
     });
     // small loops that keep a finished picture working: rows refill, tickets resolve, a light runs along each line
     $$('[data-a="x"], [data-a="fade"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
-    if (svg.dataset.scene === "ops") $$('[data-a="show"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
+    if (svg.dataset.scene === "ops") $$('[data-a="show"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i); });
     if (!still && svg.dataset.scene !== "auto") $$('[data-a="draw"]', svg).forEach(function (el) {
-      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FFD9B8" : "#B5D4FB"); el.after(light);
+      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FFD9B8" : "#BDCEFC"); el.after(light);
     });
     return { svg: svg, panel: svg.closest(".panel"), p: -1, target: 1, seen: false, live: false, draw: function (p) {
       parts.forEach(function (a) {
@@ -174,11 +174,80 @@
     ink(); addEventListener("scroll", ink, { passive: true }); addEventListener("resize", ink);
   });
 
-  /* ---- Hero: a horizon view of the globe, with real daylight and local times ---- */
+  /* ---- Server room: status lights blink on their own rhythm over the picture ---- */
+  var LAMPS = window.COREVIX_LIGHTS || {}, TINT = ["90,170,255", "70,240,150", "255,170,70"];
+  var halo = TINT.map(function (c) {
+    var s = document.createElement("canvas"), x = s.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); s.width = s.height = 64;
+    g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    [[0, "255,255,255", 1], [.14, c, 1], [.3, c, .42], [1, c, 0]].forEach(function (p) { g.addColorStop(p[0], "rgba(" + p[1] + "," + p[2] + ")"); });
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); return s;
+  });
+  $$("[data-lights]").forEach(function (cv) {
+    var box = cv.closest(".room"), view = cv.parentNode, ctx = cv.getContext("2d"), small = matchMedia("(max-width: 640px)"), lamps, seen = false, timer = 0, off = false;
+    function load() {
+      var flat = LAMPS[small.matches && cv.dataset.phone || cv.dataset.lights] || []; lamps = [];
+      for (var i = 0; i < flat.length; i += 4) lamps.push({ x: flat[i], y: flat[i + 1], r: flat[i + 2], c: flat[i + 3], on: 1, k: 1, next: Math.random() * 40, busy: Math.random() });
+    }
+    function size() { var d = Math.min(devicePixelRatio || 1, 1.5); cv.width = view.clientWidth * d; cv.height = view.clientHeight * d; draw(); }
+    function draw() {
+      var W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+      lamps.forEach(function (l) { if (l.k < .04) return; var s = Math.max(l.r * H / 1000, .9) * 7; ctx.globalAlpha = l.k; ctx.drawImage(halo[l.c], l.x * W - s / 2, l.y * H - s / 2, s, s); });
+    }
+    function step() {
+      lamps.forEach(function (l) {
+        // blue lamps mostly stay lit; green ones flicker in bursts like network ports; amber ones blink slowly
+        if (--l.next <= 0) { l.on = l.on ? (l.c || l.busy > .7 ? 0 : 1) : 1; l.next = l.c === 1 ? (l.busy > .45 ? 1 + Math.random() * 5 : 14 + Math.random() * 60) : l.c === 2 ? 14 : 8 + Math.random() * 70; }
+        l.k += ((l.on ? 1 : .08) - l.k) * .6;
+      });
+      draw();
+    }
+    function run() { clearInterval(timer); timer = 0; if (seen && !off && !still && !document.hidden) timer = setInterval(step, 70); box.classList.toggle("rest", !timer); }
+    load(); size();
+    new ResizeObserver(size).observe(view); small.addEventListener("change", function () { load(); size(); });
+    new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }).observe(box);
+    document.addEventListener("visibilitychange", run);
+    var stop = $(".hero > .pause"); if (stop && box.parentNode.classList.contains("hero")) stop.addEventListener("click", function () { off = !off; stop.textContent = off ? "Play" : "Pause"; stop.setAttribute("aria-pressed", off); run(); });
+  });
+
+  /* ---- Live check: every figure is measured in this browser ---- */
+  $$('[data-scene="support"]').forEach(function (svg) {
+    var put = function (id, text) { $('[data-live="' + id + '"]', svg).textContent = text; };
+    var lamp = function (id, ok) { $('[data-lamp="' + id + '"]', svg).setAttribute("fill", ok ? "#1F9D61" : "#E8650A"); };
+    var local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname), safe = location.protocol === "https:";
+    put("link", safe ? "Secure (HTTPS)" : local ? "Local preview" : "Not secure (HTTP)"); lamp("link", safe || local);
+    function facts() {
+      var n = performance.getEntriesByType("navigation")[0], ready = n ? n.domContentLoadedEventEnd : 0;
+      if (ready) { put("load", (ready / 1000).toFixed(2) + " seconds"); lamp("load", ready < 3000); }
+      var got = performance.getEntriesByType("resource").filter(function (r) { return r.name.indexOf("?check=") < 0; }), bad = got.filter(function (r) { return r.responseStatus >= 400; }).length;
+      put("files", got.length + 1 + (bad ? ", " + bad + " failed" : ", no errors")); lamp("files", !bad);
+    }
+    var times = [], asked = 0, timer = 0, seen = false;
+    function plot() {
+      var top = Math.max.apply(null, times.concat(20)) * 1.15, pts = times.map(function (t, i) { return [52 + (i + 16 - times.length) * 496 / 15, 204 - t / top * 84]; }), d = "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L"), end = pts[pts.length - 1];
+      $(".ping-line", svg).setAttribute("d", d); $(".ping-fill", svg).setAttribute("d", d + "L" + end[0] + " 208L" + pts[0][0] + " 208Z");
+      var dot = $(".ping-dot", svg); dot.setAttribute("cx", end[0]); dot.setAttribute("cy", end[1]); dot.setAttribute("opacity", 1);
+    }
+    function ping() {
+      if (document.hidden) return;
+      if (++asked > 40) { clearInterval(timer); return; }
+      var from = performance.now();
+      fetch("assets/img/favicon.svg?check=" + asked, { method: "HEAD", cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw 0;
+        times.push(performance.now() - from); if (times.length > 16) times.shift();
+        put("ping", Math.max(1, Math.round(times[times.length - 1])) + " ms"); put("at", "Checked " + new Date().toLocaleTimeString("en-GB")); plot(); facts();
+      }).catch(function () { put("ping", "No reply"); });
+    }
+    new IntersectionObserver(function (e) {
+      if (e[0].isIntersecting === seen) return; seen = e[0].isIntersecting; clearInterval(timer);
+      if (seen) { facts(); if (/^http/.test(location.protocol)) { ping(); timer = setInterval(ping, 1500); } else put("ping", "Offline copy"); }
+    }, { threshold: .2 }).observe(svg);
+  });
+
+  /* ---- Globe: a horizon view, with real daylight and local times, with real daylight and local times ---- */
   var globe = $(".globe");
   if (globe) (function () {
     var cv = $("canvas", globe), ctx = cv.getContext("2d"), pauseBtn = $(".pause", globe);
-    var RAD = Math.PI / 180, W, H, R, cx, cy, lon = 48, tilt = -8, clock = 0, last = 0, paused = false, seen = true, running = false, drag = null, extra = 0, leanX = 0, leanY = 0, aimX = 0, aimY = 0;
+    var RAD = Math.PI / 180, W, H, R, cx, cy, lon = 48, tilt = -8, clock = 0, last = 0, paused = false, seen = false, running = false, drag = null, extra = 0, leanX = 0, leanY = 0, aimX = 0, aimY = 0;
     // simplified coastlines, as longitude,latitude pairs
     var LAND = [
       "-168,66,-162,70,-156,71,-141,70,-128,70,-115,68,-95,68,-94,72,-85,69,-82,67,-87,64,-94,60,-92,57,-82,55,-80,51,-79,55,-77,62,-70,61,-65,59,-61,56,-56,52,-60,50,-65,49,-61,46,-66,44,-70,43,-74,40,-76,36,-81,32,-80,26,-82,28,-84,30,-90,29,-97,27,-97,21,-94,18,-90,21,-87,21,-88,16,-83,15,-83,10,-78,9,-80,7,-85,10,-92,14,-97,16,-105,20,-109,25,-113,31,-110,23,-115,28,-117,33,-121,35,-124,40,-124,48,-130,54,-135,59,-145,60,-152,59,-158,56,-164,55,-158,59,-165,61,-161,64",
@@ -234,7 +303,7 @@
       var small = W < 700;
       ctx.textAlign = side < 0 ? "right" : "left";
       ctx.font = "600 " + (small ? 13 : 15) + "px Archivo, sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(name, p[0] + side * 12, p[1] - 4);
-      ctx.font = "500 " + (small ? 12 : 14) + "px Archivo, sans-serif"; ctx.fillStyle = "#BFD9FA"; ctx.fillText(time, p[0] + side * 12, p[1] + 13);
+      ctx.font = "500 " + (small ? 12 : 14) + "px Archivo, sans-serif"; ctx.fillStyle = "#C5D5FC"; ctx.fillText(time, p[0] + side * 12, p[1] + 13);
     }
     function trace(path, a, b) {
       ctx.beginPath(); var pen = false;
@@ -247,8 +316,8 @@
     function draw() {
       cl = Math.cos((lon + extra + leanX) * RAD); sl = Math.sin((lon + extra + leanX) * RAD); ct = Math.cos((tilt + leanY) * RAD); st = Math.sin((tilt + leanY) * RAD);
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#234A85"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-      ctx.strokeStyle = "rgba(191,217,250,.45)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#183781"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(197,213,252,.45)"; ctx.lineWidth = 1.5; ctx.stroke();
       var size = clamp(R / 210, 1.7, 3.4);
       // dots that share a shade are filled together, which keeps the turn smooth
       var shades = {};

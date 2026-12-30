@@ -20,18 +20,19 @@ Edits made directly in the HTML files are lost the next time the script runs. Se
 | --- | --- |
 | `tools/build-pages.js` | Company details, all page text, and the service drawings |
 | `assets/css/styles.css` | All styles. Colours are variables at the top |
-| `assets/js/main.js` | All motion and the enquiry form |
+| `assets/js/main.js` | All motion, the live checks and the enquiry form |
+| `assets/js/lights.js` | Positions of the status lights in the server room pictures |
 | `assets/img/` | Logo, icons and the sharing image |
 
 ## Design
 
-- **Colours:** navy `#1A3766`, blue `#2B67BD`, sky `#BFD9FA`, white. Saffron `#FF7A1A` is the accent, for main buttons and small highlights
+- **Colours:** navy `#11296B`, blue `#1D3F94`, sky `#C5D5FC`, white. Saffron `#FF7A1A` is the accent, for main buttons and small highlights
 - **Type:** Archivo. The logo keeps its own Sora lettering
-- **Hero:** a globe drawn on canvas. Daylight and city times are real; the coastline is a simplified dot pattern. Cities are listed in `assets/js/main.js`
+- **First screen:** a server room, drawn by our own renderer (no stock photo), with status lights that blink on their own rhythm. It illustrates IT infrastructure and is not a picture of a Corevix site. Light positions are in `assets/js/lights.js`
 - **Depth:** lit colour fields, one icon set (`P` in `tools/build-pages.js`), and layered cards
 - **What you get:** four tiles built from company facts: a working Gurugram wall clock with client city times, the company record, direct contact links, and a laptop showing the real service pages. Those four pictures are `assets/img/screen-*.webp`; retake them (1200 x 750) if the service pages change
-- **Services:** each picture builds itself as you scroll. The web and apps screen uses real company details and live times; the operations and helpdesk screens show sample content
-- **Time zones:** a sliding line compares office hours, using real local times
+- **Services:** each picture builds itself as you scroll. Operations tidies our own company record; IT support measures this website live in the visitor's browser (response time, connection, load time, files); web and apps uses real company details and live times; automation shows the steps of a workflow
+- **Time zones:** a globe with real daylight and city times (cities are listed in `assets/js/main.js`), then a sliding line that compares office hours
 - **Motion:** headline words rise into place, lists wipe in so their rules draw, service panels slide over one another, finished pictures keep working for a few rounds, a picture travels with you to its service page, and the logo draws itself on the first visit
 - Visitors who ask their device for less motion get the finished, still version
 
