@@ -20,9 +20,10 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
   matchMedia("(min-width: 1081px)").addEventListener("change", function () { setMenu(false); });
 
-  /* ---- Headlines stretch open ---- */
+  /* ---- Headlines: each word rises into place from behind its own line ---- */
   var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  if (!still && "IntersectionObserver" in window) ready.then(function () {
+  if (still) document.documentElement.classList.add("go");
+  else ready.then(function () {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("tight"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -12% 0px" });
@@ -42,7 +43,23 @@
       void h.offsetWidth;
       io.observe(h);
     });
+    document.documentElement.classList.add("go");
   });
+
+  /* ---- Lists and details wipe in from the left, so each rule draws itself ---- */
+  if (!still) (function () {
+    var items = $$(".row, .why li, .why h3, .why p, .faq details, .panel-copy > *:not(ul), .panel-copy li, .zones-head p, .band, .slats, .cta-links > *, .contact .field, .contact aside > *, .foot-cols > *");
+    var io = new IntersectionObserver(function (es) {
+      es.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+        var el = e.target; io.unobserve(el);
+        el.style.setProperty("--d", Math.min(i, 8) * 80 + "ms"); el.classList.add("in");
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(function (el) {
+      el.classList.add("wipe"); io.observe(el);
+      el.addEventListener("animationend", function (e) { if (e.target === el && e.animationName === "wipe") el.classList.remove("wipe", "in"); });
+    });
+  })();
 
   /* ---- Service pictures: each part plays over its own slice of progress 0..1 ---- */
   var out = function (t) { return 1 - Math.pow(1 - t, 3); };
@@ -79,9 +96,10 @@
   function sceneTargets() {
     scenes.forEach(function (s) {
       if (!s.panel) return;
-      var r = s.panel.getBoundingClientRect(), h = innerHeight;
-      // starts as the panel slides in, finishes a little before it unpins
-      s.target = clamp((h * .55 - r.top) / (r.height - h + h * .4), 0, 1);
+      var r = s.panel.getBoundingClientRect(), h = innerHeight, lap = -parseFloat(getComputedStyle(s.panel).marginBottom) || 0;
+      // starts as the panel slides in, finishes a little before the next one covers it
+      s.target = clamp((h * .55 - r.top) / (r.height - lap - h + h * .4), 0, 1);
+      s.panel.style.setProperty("--away", lap ? clamp((h - (r.bottom - lap)) / lap, 0, 1).toFixed(3) : 0);
     });
   }
   if (still) scenes.forEach(function (s) { s.draw(1); });
@@ -206,15 +224,16 @@
       });
       Object.keys(shades).forEach(function (key) { ctx.fillStyle = key; ctx.fill(shades[key]); });
       ctx.lineCap = "round";
-      cities.forEach(function (c) {
-        ctx.strokeStyle = "rgba(255,255,255,.38)"; ctx.lineWidth = 1.5; trace(c.path, 0, 72);
-        if (still) return;
+      cities.forEach(function (c, i) {
+        c.out = still ? 1 : ease(clamp((clock - .9 - i * .25) / 1.4, 0, 1));
+        ctx.strokeStyle = "rgba(255,255,255,.38)"; ctx.lineWidth = 1.5; trace(c.path, 0, Math.round(72 * c.out));
+        if (still || clock < 3.2) return;
         var t = ((clock + c.at) % 7) / 7 * 1.3, head = Math.round(t * 72);   // a signal travels out, then rests
         if (t < 1.2) { ctx.strokeStyle = "#FF8A33"; ctx.lineWidth = 3; trace(c.path, head - 12, head); }
       });
       var now = new Date();
       cities.forEach(function (c) {
-        var p = project(c.v); if (p[2] < .08) return;
+        var p = project(c.v); if (p[2] < .08 || c.out < 1) return;
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, 7); ctx.fill();
         label(p, c.name, c.time.format(now), c.name === "Tokyo" ? 1 : -1);
       });
@@ -283,17 +302,17 @@
   /* ---- Steps: slats open one after another until someone takes over ---- */
   var slats = $$(".slat");
   if (slats.length) (function () {
-    var at = 0, timer = 0, taken = false;
+    var at = 0, timer = 0, taken = false, wrap = $(".slats");
     function open(i) { at = i; slats.forEach(function (s, j) { s.classList.toggle("on", i === j); $("button", s).setAttribute("aria-expanded", i === j); }); }
     slats.forEach(function (s, i) {
-      var take = function () { taken = true; clearInterval(timer); open(i); };
+      var take = function () { taken = true; clearInterval(timer); wrap.classList.remove("auto"); open(i); };
       $("button", s).addEventListener("click", take);
       $("button", s).addEventListener("focus", take);
       s.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") take(); });
     });
     if (!still) new IntersectionObserver(function (e) {
-      clearInterval(timer);
-      if (e[0].isIntersecting && !taken) timer = setInterval(function () { open((at + 1) % slats.length); }, 2800);
+      clearInterval(timer); wrap.classList.toggle("auto", e[0].isIntersecting && !taken);
+      if (e[0].isIntersecting && !taken) timer = setInterval(function () { open((at + 1) % slats.length); }, 3600);
     }, { threshold: .4 }).observe($(".slats"));
   })();
 

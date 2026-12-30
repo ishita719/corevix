@@ -30,6 +30,7 @@ Edits made directly in the HTML files are lost the next time the script runs. Se
 - **Hero:** a globe drawn on canvas. Daylight and city times are real; the coastline is a simplified dot pattern. Cities are listed in `assets/js/main.js`
 - **Services:** each picture builds itself as you scroll. The web and apps screen uses real company details and live times; the operations and helpdesk screens show sample content
 - **Time zones:** a sliding line compares office hours, using real local times
+- **Motion:** headline words rise into place, lists wipe in so their rules draw, service panels slide over one another, and the logo draws itself on the first visit
 - Visitors who ask their device for less motion get the finished, still version
 
 ## Enquiry form

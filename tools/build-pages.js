@@ -145,7 +145,8 @@ function page(file, title, desc, main) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&amp;family=Inter:wght@600&amp;text=corevixENTRPIS&amp;display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css">${file === "index.html" ? `\n  <script type="application/ld+json">${JSON.stringify(org)}</script>` : ""}
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>(function (r) { r.classList.add("js"); try { if (!sessionStorage.seen) { sessionStorage.seen = 1; r.classList.add("first"); } } catch (e) {} setTimeout(function () { r.classList.add("go"); }, 2500); })(document.documentElement)</script>${file === "index.html" ? `\n  <script type="application/ld+json">${JSON.stringify(org)}</script>` : ""}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
