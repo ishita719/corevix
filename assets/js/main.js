@@ -211,7 +211,8 @@
       if (h[2] > .08) {
         ctx.fillStyle = "#FF8A33"; ctx.beginPath(); ctx.arc(h[0], h[1], 6, 0, 7); ctx.fill();
         ctx.strokeStyle = "rgba(255,138,51,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(h[0], h[1], 12, 0, 7); ctx.stroke();
-        label([h[0] + 6, h[1]], "Gurugram", homeTime.format(now), 1);
+        var side = h[0] > W - 100 ? -1 : 1;   // keep the label on screen
+        label([h[0] + 6 * side, h[1]], "Gurugram", homeTime.format(now), side);
       }
     }
     function frame(now) {

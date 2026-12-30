@@ -149,7 +149,6 @@ ${main}
       <div><h2>Company</h2><a href="about.html">About us</a><a href="index.html#how-it-works">How we work</a><a href="index.html#faq">Questions</a><a href="contact.html">Contact</a></div>
       <div><h2>Reach us</h2><a href="${TEL}">${PHONE}</a><a href="mailto:${EMAIL}">${EMAIL}</a><p>GS-182, Ground Floor, Malibu Town,<br>Sector 47, Gurugram, India</p></div>
     </div>
-    <div class="giant" aria-hidden="true">Corevix</div>
     <p class="legal">© 2026 ${BRAND}. MSME registered and GST compliant.</p>
   </footer>
   <script src="assets/js/main.js" defer></script>
