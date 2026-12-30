@@ -67,14 +67,21 @@
   function tellTime() { $$("text[data-tz], b[data-tz]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.tz, hour: "2-digit", minute: "2-digit" }).format(new Date()); }); }
   tellTime(); setInterval(tellTime, 15000);
   // the clock on the home page shows Gurugram time
-  var hands = $$(".clock .hand");
+  var hands = $$(".clock .hand"), clockSeen = false;
   function tick() {
-    var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
-    // angles keep growing through the day, so the second hand never swings backwards past twelve
-    var s = p.hour * 3600 + p.minute * 60 + p.second;
-    [s / 120, s / 10, s * 6].forEach(function (a, i) { hands[i].style.transform = "rotate(" + a + "deg)"; });
+    var s = (Date.now() + 198e5) % 864e5 / 1000;   // seconds since midnight in India (UTC +5:30 all year)
+    if (still) s = Math.floor(s);
+    [s / 120, s / 10, s * 6].forEach(function (a, i) {
+      hands[i].style.transform = "rotate(" + a.toFixed(3) + "deg)";
+      // the light stays at the upper left, so each side of a hand brightens and darkens as it turns
+      if (i < 2) [-90, 90].forEach(function (side, n) { var k = Math.max(0, Math.cos((a + side + 45) * Math.PI / 180)); hands[i].children[n].setAttribute("fill", "rgb(" + [18, 21, 26].map(function (c) { return Math.round(c + k * 62); }) + ")"); });
+    });
+    if (clockSeen && !still) requestAnimationFrame(tick);
   }
-  if (hands.length) { tick(); setInterval(tick, 1000); }
+  if (hands.length) {
+    tick(); if (still) setInterval(tick, 1000);
+    new IntersectionObserver(function (e) { var was = clockSeen; clockSeen = e[0].isIntersecting; if (clockSeen && !was) tick(); }).observe($(".clock"));
+  }
   $$("[data-today]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" }).format(new Date()); });
   // the laptop goes through the four service pages twice, then rests; pointing at a service shows its page
   var screens = $$(".screen img"), shows = $$(".shows a"), turn = 0, touched = false;

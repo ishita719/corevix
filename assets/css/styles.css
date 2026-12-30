@@ -349,9 +349,6 @@ a.row:hover::after, a.row:focus-visible::after { transform: translateX(-10px) sc
 .tile .cities { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); } .cities dt { font-size: 13px; color: #475366; } .cities b { font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
 .tile .record { margin-top: 6px; } .record div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; } .record dt { color: #475366; } .record dd { font-weight: 600; }
 .direct { margin-top: auto; padding-top: 16px; display: grid; gap: 6px; } .direct a { display: flex; align-items: center; gap: 10px; min-height: 40px; color: #fff; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; } .direct .ic { width: 20px; height: 20px; flex: none; }
-.clock { width: 196px; flex: none; border-radius: 50%; filter: drop-shadow(0 12px 14px rgba(16, 34, 66, .3)); }
-.clock .hand { transform-origin: 110px 110px; } .casts { filter: drop-shadow(1.5px 3px 1.5px rgba(20, 30, 45, .35)); }
-@media (prefers-reduced-motion: no-preference) { .clock .casts:nth-of-type(4) .hand { transition: transform .22s cubic-bezier(.3, 2.2, .6, 1); } }
 
 /* Service panels: rings echo the logo, and each point gets its icon */
 .panel-in::before, .top:not(.solo)::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 78% 50%, transparent 0 88px, color-mix(in srgb, currentColor 9%, transparent) 89px 90px); -webkit-mask: linear-gradient(90deg, transparent 30%, #000 75%); mask: linear-gradient(90deg, transparent 30%, #000 75%); }
@@ -388,7 +385,7 @@ details, details:last-child { border-width: 1px; }
 }
 @media (max-width: 640px) {
   .hint { display: none; } .globe { min-height: 330px; } .dock { gap: 10px; } .dock a { grid-template-columns: 1fr; gap: 10px; padding: 14px; } .dock .ic { grid-row: auto; } .dock span { display: none; }
-  .cards, .bento { grid-template-columns: minmax(0, 1fr); } .tile.big, .tile.wide { grid-column: auto; } .tile.wide { flex-direction: column-reverse; align-items: stretch; } .clock { width: 190px; margin: 0 auto; } .shows { grid-template-columns: 1fr 1fr; }
+  .cards, .bento { grid-template-columns: minmax(0, 1fr); } .tile.big, .tile.wide { grid-column: auto; } .tile.wide { flex-direction: column-reverse; align-items: stretch; } .shows { grid-template-columns: 1fr 1fr; }
 }
 
 /* ---- Server room: first screen and closing band ---- */
@@ -452,7 +449,7 @@ details, details:last-child { border-width: 1px; }
 
 /* Home: two balanced tiles */
 .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile.big { grid-column: auto; grid-row: auto; }
-.tile.hours { flex-direction: column-reverse; justify-content: space-between; gap: 24px; } .hours h3 { font-size: 1.375rem; } .hours .clock { width: min(270px, 70%); margin: 14px auto 6px; } .hours .cities { justify-content: space-between; } .hours .cities b { font-size: 1.25rem; }
+.tile.hours { flex-direction: column-reverse; justify-content: space-between; gap: 24px; } .hours h3 { font-size: 1.375rem; } .hours .cities { justify-content: space-between; } .hours .cities b { font-size: 1.25rem; }
 @media (max-width: 1000px) { .bento { grid-template-columns: minmax(0, 1fr); } }
 /* About: company facts. Contact: side cards */
 .lead { font-size: 1.125rem; max-width: 60ch; margin: -20px 0 32px; }
@@ -461,3 +458,7 @@ details, details:last-child { border-width: 1px; }
 .side { padding: 28px; border-radius: 16px; box-shadow: var(--lift); } .side:not(.blue) { background: #fff; } .side.blue p { color: #D7E1FB; } .side h2 { margin: 0 0 8px; } .side > .ic { margin-bottom: 18px; }
 .contact aside .direct a { display: flex; margin: 0; } .side .direct { padding-top: 18px; } .contact aside .direct .ic { width: 20px; height: 20px; padding: 0; margin: 0; background: none; color: #fff; }
 @media (max-width: 1240px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+
+/* Wall clock */
+.clock { display: block; width: calc(100% + 52px); max-width: none; aspect-ratio: 3 / 2; max-height: 400px; margin: -26px -26px 0; flex: none; }
+.clock .hand { transform-origin: 264px 110px; } .cast { filter: drop-shadow(1.4px 1.8px 1px rgba(20, 24, 32, .42)); } .cast.far { filter: drop-shadow(2px 2.6px 1.1px rgba(20, 24, 32, .32)); }
