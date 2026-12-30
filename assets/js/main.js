@@ -48,7 +48,7 @@
 
   /* ---- Lists and details wipe in from the left, so each rule draws itself ---- */
   if (!still) (function () {
-    var items = $$(".row, .why li, .why h3, .why p, .faq details, .panel-copy > *:not(ul), .panel-copy li, .zones-head p, .band, .slats, .cta-links > *, .contact .field, .contact aside > *, .foot-cols > *");
+    var items = $$(".row, .card, .tile, .dock a, .ask > p, .ask > .btn, .why li, .why h3, .why p, .faq details, .panel-copy > *:not(ul), .panel-copy li, .zones-head p, .band, .slats, .cta-links > *, .contact .field, .contact aside > *, .foot-cols > *");
     var io = new IntersectionObserver(function (es) {
       es.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
         var el = e.target; io.unobserve(el);
@@ -64,8 +64,15 @@
   /* ---- Service pictures: each part plays over its own slice of progress 0..1 ---- */
   var out = function (t) { return 1 - Math.pow(1 - t, 3); };
   // live local times inside the web and apps picture
-  function tellTime() { $$("text[data-tz]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.tz, hour: "2-digit", minute: "2-digit" }).format(new Date()); }); }
+  function tellTime() { $$("text[data-tz], b[data-tz]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.tz, hour: "2-digit", minute: "2-digit" }).format(new Date()); }); }
   tellTime(); setInterval(tellTime, 15000);
+  // the clock on the home page shows Gurugram time
+  var hands = $$(".clock .hand");
+  function tick() {
+    var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+    [(p.hour % 12 + p.minute / 60) * 30, (p.minute + p.second / 60) * 6, p.second * 6].forEach(function (a, i) { hands[i].setAttribute("transform", "rotate(" + a + " 60 60)"); });
+  }
+  if (hands.length) { tick(); setInterval(tick, 1000); }
   // on phones, zoom in so the words stay readable
   var phone = matchMedia("(max-width: 640px)");
   function fitScenes() {

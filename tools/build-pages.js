@@ -84,6 +84,29 @@ const scenes = {
 };
 const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${k === "web" ? ' data-small="158 66 432 366"' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
 
+/* ---- Icons, one line style, 24 x 24 ---- */
+const P = {
+  folder: "M3 6h6l2 2h10v11H3z", data: "M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3",
+  flow: "M3 4h6v6H3zM15 14h6v6h-6zM9 7h6a3 3 0 0 1 3 3v4", chart: "M4 4v16h16M8.500 16v-4M12.500 16V8M16.500 16v-6", person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-7 8-7s8 3 8 7",
+  wrench: "M14 6a4.500 4.500 0 0 1 6-2.500L17 6.500l.500 2 2 .500 3-3a4.500 4.500 0 0 1-6 5.500L8 20a2.100 2.100 0 0 1-3-3z", server: "M3 4h18v7H3zM3 13h18v7H3zM7 7.500h.01M7 16.500h.01", chat: "M4 4h16v12H10l-4 4v-4H4z",
+  pen: "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4", code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14", cloud: "M7 19a5 5 0 0 1-.500-10A6 6 0 0 1 18 10a4.500 4.500 0 0 1 0 9z", refresh: "M20 11a8 8 0 0 0-14.500-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 4L21 14M21 20v-6h-6",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", doc: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", pulse: "M3 12h4l3-8 4 16 3-8h4", shield: "M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5",
+  search: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21", web: "M3 4h18v16H3zM3 9h18M6 6.500h.01M8.500 6.500h.01", pin: "M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"
+};
+const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const ICONS = { ops: ["folder", "data", "flow", "chart"], support: ["person", "wrench", "server", "chat"], web: ["pen", "code", "cloud", "refresh"], auto: ["grid", "doc", "pulse", "refresh"] };
+const MAIN = { ops: "chart", support: "chat", web: "web", auto: "flow" };
+const SHORT = { ops: "Administration, data and reporting", support: "Helpdesk, troubleshooting and systems", web: "Portals, cloud applications and upkeep", auto: "Workspaces, documents and tracking" };
+const cards = (a, cls = "") => `<div class="cards ${cls}">${a.map(([h, p, icon, href]) => `<${href ? `a href="${href}"` : "div"} class="card">${ic(icon)}<h3>${h}</h3><p>${p}</p>${href ? '<span class="go-on">See details</span>' : ""}</${href ? "a" : "div"}>`).join("")}</div>`;
+// four services around one team
+const hub = () => {
+  const at = [["ops", 82, 78], ["support", 378, 78], ["web", 82, 236], ["auto", 378, 236]];
+  return `<svg class="hub" viewBox="0 0 460 330" aria-hidden="true"><circle cx="230" cy="157" r="112" class="hub-ring"/>${at.map(([k, x, y], i) => { const d = `M230 157C${x < 230 ? 170 : 290} 157 ${x < 230 ? 150 : 310} ${y} ${x} ${y}`; return `<path d="${d}" class="hub-line"/><path pathLength="1" d="${d}" class="hub-light" style="--n:${i}"/>`; }).join("")}
+    <circle cx="230" cy="157" r="50" fill="#fff"/><g transform="translate(192 119) scale(1.180)"><path d="M48.850 46.140 A22 22 0 1 1 48.850 17.860" fill="none" stroke="#0B1F3A" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#FF7A1A"/></g>
+    ${at.map(([k, x, y]) => `<circle cx="${x}" cy="${y}" r="32" class="hub-node"/><g transform="translate(${x - 13} ${y - 13}) scale(1.080)"><path d="${P[MAIN[k]]}" fill="none" stroke="#A9E2DE" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></g><text x="${x}" y="${y + 55}" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${S.find(s => s.k === k).nav}</text>`).join("")}</svg>`;
+};
+const clock = '<svg class="clock" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/>' + Array.from({ length: 12 }, (_, i) => `<path d="M60 11v${i % 3 ? 5 : 9}" transform="rotate(${i * 30} 60 60)"/>`).join("") + '<path class="hand hour" d="M60 60V32"/><path class="hand minute" d="M60 60V20"/><path class="hand second" d="M60 68V18"/><circle cx="60" cy="60" r="4" class="pivot"/></svg>';
+
 // the logo mark, large, for pages without a picture
 const orbit = '<svg class="orbit" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" class="track-ring"/><path pathLength="1" d="M314.900 296.400A150 150 0 1 1 314.900 103.600"/><circle cx="200" cy="200" r="42" class="core"/><g class="moon"><circle cx="390" cy="200" r="10"/></g></svg>';
 
@@ -173,6 +196,7 @@ ${main}
 
   <footer class="foot navy">
     <div class="foot-cols">
+      <div class="foot-brand"><a href="index.html" aria-label="${BRAND} home">${logo("#fff", "#C9D4E2", "#3FC1C9")}</a><p>IT services and back-end operational support for overseas corporate clients.</p></div>
       <div><h2>Services</h2>${S.map(s => `<a href="${s.file}">${s.name}</a>`).join("")}</div>
       <div><h2>Company</h2><a href="about.html">About us</a><a href="index.html#how-it-works">How we work</a><a href="index.html#faq">Questions</a><a href="contact.html">Contact</a></div>
       <div><h2>Reach us</h2><a href="${TEL}">${PHONE}</a><a href="mailto:${EMAIL}">${EMAIL}</a><p>GS-182, Ground Floor, Malibu Town,<br>Sector 47, Gurugram, India</p></div>
@@ -189,6 +213,7 @@ const cta = h => `
     <section class="cta teal">
       <h2 class="stretch">${h}</h2>
       <div class="cta-links"><a class="btn" href="contact.html">Send an enquiry</a><a class="big-link" href="${TEL}">${PHONE}</a><a class="big-link" href="mailto:${EMAIL}">${EMAIL}</a></div>
+      ${orbit}
     </section>`;
 const rows = a => `<div class="rows">${a.map(([h, p, href]) => href ? `<a class="row" href="${href}"><h3>${h}</h3><p>${p}</p></a>` : `<div class="row"><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>`;
 
@@ -206,8 +231,22 @@ page("index.html", "Corevix Enterprises | IT Services &amp; Back-End Operations"
       </div>
     </section>
 
+    <nav class="dock" aria-label="Our services">
+${S.map(s => `      <a href="${s.file}">${ic(MAIN[s.k])}<b>${s.nav}</b><span>${SHORT[s.k]}</span></a>`).join("\n")}
+    </nav>
+
     <section class="say white">
       <p class="fill">We act as an extension of your core team, handling critical technical workflows, operational administration, and digital infrastructure so your leadership can stay focused on growth.</p>
+    </section>
+
+    <section class="gets mist">
+      <h2 class="stretch">What you get with Corevix</h2>
+      <div class="bento">
+        <div class="tile navy big"><div><h3>One team, four services</h3><p>Operations, support, software and automation, joined up behind your business.</p></div>${hub()}</div>
+        <div class="tile wide"><div><h3>Working to your hours</h3><p>Operational support tailored to international time zones, from our base in Gurugram.</p><p class="live-time"><b data-tz="Asia/Kolkata">--:--</b> in Gurugram now</p></div>${clock}</div>
+        <div class="tile">${ic("shield")}<h3>Registered and compliant</h3><p>An MSME-registered, GST-compliant enterprise.</p></div>
+        <div class="tile teal">${ic("person")}<h3>Dedicated people</h3><p>Technical executives who get to know your systems.</p></div>
+      </div>
     </section>
 
     <div id="services">
@@ -216,7 +255,7 @@ ${S.map(s => `      <section class="panel" id="${s.k}" aria-label="${s.name}">
           <div class="panel-copy">
             <h2>${s.name}</h2>
             <p>${s.text}</p>
-            <ul>${s.items.map(i => `<li>${i[0]}</li>`).join("")}</ul>
+            <ul>${s.items.map((i, n) => `<li>${ic(ICONS[s.k][n])}${i[0]}</li>`).join("")}</ul>
             <a class="btn" href="${s.file}">More about ${s.nav === "IT support" ? "IT support" : s.nav.toLowerCase()}</a>
           </div>
           ${scene(s.k)}
@@ -240,12 +279,12 @@ ${cities.map(([c, z]) => `        <div class="city${c === "Gurugram" ? " home" :
     <section class="how white" id="how-it-works">
       <h2 class="stretch">How we work with you</h2>
       <div class="slats">
-${steps.map(([h, p], i) => `        <div class="slat${i ? "" : " on"}"><button type="button" aria-expanded="${!i}">${h}</button><p>${p}</p></div>`).join("\n")}
+${steps.map(([h, p], i) => `        <div class="slat${i ? "" : " on"}"><button type="button" aria-expanded="${!i}">${h}</button>${ic(["search", "doc", "wrench", "shield", "chart"][i])}<p>${p}</p></div>`).join("\n")}
       </div>
     </section>
 
     <section class="faq white" id="faq">
-      <h2 class="stretch">Questions, answered</h2>
+      <div class="ask"><h2 class="stretch">Questions, answered</h2><p>Can't see yours? Send it to us along with what you need.</p><a class="btn" href="contact.html">Ask a question</a></div>
       <div>
 ${faq.map(([q, a]) => `        <details><summary>${q}</summary><p>${a}</p></details>`).join("\n")}
       </div>
@@ -259,7 +298,7 @@ for (const s of S) page(s.file, `${s.name} | ${BRAND}`, s.text, `
     </section>
     <section class="list ${s.bg === "white" ? "mist" : "white"}">
       <h2 class="stretch">What's included</h2>
-      ${rows(s.items)}
+      ${cards(s.items.map((i, n) => [i[0], i[1], ICONS[s.k][n]]))}
     </section>
     <section class="why ${s.bg === "navy" ? "mist" : "navy"}">
       <div><h2 class="stretch">${s.why[0]}</h2><p>${s.why[1]}</p></div>
@@ -267,7 +306,7 @@ for (const s of S) page(s.file, `${s.name} | ${BRAND}`, s.text, `
     </section>
     <section class="list white">
       <h2 class="stretch">Our other services</h2>
-      ${rows(S.filter(o => o !== s).map(o => [o.name, o.text, o.file]))}
+      ${cards(S.filter(o => o !== s).map(o => [o.name, o.text, MAIN[o.k], o.file]), "three")}
     </section>
 ${cta(s.cta)}`);
 
@@ -284,7 +323,7 @@ page("about.html", `About Us | ${BRAND}`, "Founded in June 2026 and headquartere
     </section>
     <section class="list white">
       <h2 class="stretch">What we take care of</h2>
-      ${rows(S.map(o => [o.name, o.text, o.file]))}
+      ${cards(S.map(o => [o.name, o.text, MAIN[o.k], o.file]))}
     </section>
 ${cta("Let's talk about your operations")}`);
 
@@ -294,7 +333,7 @@ page("contact.html", `Contact | ${BRAND}`, "Talk to Corevix Enterprises about ba
       <div class="reach"><a class="big-link" href="${TEL}">${PHONE}</a><a class="big-link" href="mailto:${EMAIL}">${EMAIL}</a></div></div>
       ${orbit}
     </section>
-    <section class="contact white">
+    <section class="contact mist">
       <form id="enquiry" novalidate data-email="${EMAIL}" data-whatsapp="${WHATSAPP}">
         <div class="pair">
           <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name">Please enter your name.</span></div>
@@ -311,7 +350,7 @@ page("contact.html", `Contact | ${BRAND}`, "Talk to Corevix Enterprises about ba
         <div class="btns"><button class="btn" type="submit" value="email">Send by email</button>${WHATSAPP ? '<button class="btn btn-line" type="submit" value="whatsapp">Send on WhatsApp</button>' : ""}</div>
         <p class="note" role="status">Your enquiry opens in your own email app, ready for you to send.</p>
       </form>
-      <aside><h2>Registered address</h2><p>${ADDR}, India</p><a href="${MAP}" target="_blank" rel="noopener">Open in Google Maps</a></aside>
+      <aside>${ic("pin")}<h2>Registered address</h2><p>${ADDR}, India</p><a href="${MAP}" target="_blank" rel="noopener">Open in Google Maps</a></aside>
     </section>`);
 
 page("404.html", `Page not found | ${BRAND}`, "The page you are looking for could not be found.", `
