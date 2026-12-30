@@ -1,80 +1,43 @@
 # Corevix Enterprises website
 
-The marketing website for Corevix Enterprises, an IT services and back-end operational support firm in Gurugram, India, serving overseas corporate clients:
+The website for Corevix Enterprises, an IT services and back-end operational support firm in Gurugram, India, serving overseas corporate clients.
 
-- **Back-End Operational Support**
-- **IT & Technical Support**
-- **Web & Application Solutions**
-- **Process & Workflow Automation**
+Plain HTML, CSS and JavaScript with no framework or dependencies, so it can be hosted anywhere (GitHub Pages, Netlify, Vercel, Cloudflare Pages or normal web hosting).
 
-It is a static site with plain HTML, CSS and JavaScript. There is no build step, no framework and no dependencies, so it can be hosted anywhere.
+## Changing the text or contact details
 
-## Before going live
+Every page is written by one file: `tools/build-pages.js`. Email, phone, WhatsApp, address and website domain are at the top, and the page text is below them.
 
-1. **Check the contact details** in the `CONTACT` block at the top of `assets/js/main.js` (email, phone, WhatsApp). Empty values stay hidden.
-2. **Set your domain** in the page `<head>` tags if you want canonical URLs and a sitemap (see below).
-3. **Check the supporting text** on the service pages and the FAQ matches how you work.
+1. Edit `tools/build-pages.js`.
+2. Run `node tools/build-pages.js`.
+3. Commit and push.
 
-## Pages
+Edits made directly in the HTML files are lost the next time the script runs. Setting `SITE` to the live address adds canonical links and a sitemap.
+
+## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home: hero with sample operations desk, core services, how we work, world clocks, FAQ |
-| `back-end-operations.html` | Back-End Operational Support |
-| `it-support.html` | IT & Technical Support |
-| `web-applications.html` | Web & Application Solutions |
-| `process-automation.html` | Process & Workflow Automation |
-| `about.html` | About us and company details |
-| `contact.html` | Enquiry form (sends by email or WhatsApp) and registered address |
-| `404.html` | Page-not-found page |
+| `tools/build-pages.js` | Company details, all page text, and the service drawings |
+| `assets/css/styles.css` | All styles. Colours are variables at the top |
+| `assets/js/main.js` | All motion and the enquiry form |
+| `assets/img/` | Logo, icons and the sharing image |
 
-## Structure
+## Design
 
-```
-assets/
-  css/styles.css   All styles. Brand colours and fonts are CSS variables at the top.
-  js/main.js       Contact details, menu, animations, operations desk, world clocks, contact form
-  img/             Logo, favicons, social share image (og-image.png)
-robots.txt
-```
+One idea runs through the site: **disorder becomes order**.
 
-## Brand
+- **Colours:** navy `#0B1F3A`, teal `#0B6E78`, aqua `#A9E2DE`, saffron `#FF7A1A`, white, always as flat fields
+- **Type:** Archivo, whose letter width is animated. The logo keeps its own Sora lettering
+- **Hero:** the logo collects loose work and files it in stacks. Visitors can drag the logo
+- **Services:** each drawing starts scattered and assembles as you scroll
+- **Time zones:** a sliding line compares office hours, using real local times
+- Visitors who ask their device for less motion get the finished, still version
 
-The site follows the Corevix Brand Book v1.0 (Core Orbit logo):
+## Enquiry form
 
-- **Colours:** Core Navy `#0B1F3A`, Vector Teal `#0E7C86`, Delhi Saffron `#FF7A1A` (calls to action only), Cloud `#EEF1F5`
-- **Fonts:** Sora (headings), Inter (body), JetBrains Mono (code and data), all from Google Fonts
+The site has no server and stores nothing. The form writes the enquiry in the visitor's own email app (or WhatsApp, if a number is set), ready for them to send. To receive entries directly, connect a form service such as Formspree or Web3Forms.
 
-## Common edits
+## Preview
 
-- **Header and footer** are repeated in each HTML file. Change all eight files when you edit them.
-- **The operations desk in the hero** shows sample tasks, labelled as sample data. Edit them in `index.html` and in the `tasks` list in `assets/js/main.js`.
-- **The registered address** appears in the footer of every page, on `about.html`, on `contact.html` and in the FAQ and structured data in `index.html`.
-
-## Domain, canonical URLs and sitemap
-
-Once you have a domain, add to each page's `<head>`:
-
-```html
-<link rel="canonical" href="https://yourdomain.com/page.html">
-```
-
-and create a `sitemap.xml` listing the pages.
-
-## Preview locally
-
-Open `index.html` in a browser, or run a local server from this folder:
-
-```
-npx serve .
-```
-
-## Deploy
-
-Any static host works: GitHub Pages, Netlify, Vercel, Cloudflare Pages, or regular web hosting via FTP.
-
-**GitHub Pages:** Settings → Pages → Source: *Deploy from a branch* → `main` / root. Add your custom domain under *Custom domain* and point its DNS to GitHub Pages.
-
-## The contact form
-
-The site has no server, so the form does not store anything. When a visitor submits it, the enquiry is composed and opened in their email app or WhatsApp, ready to send to you. To receive submissions directly in an inbox instead, connect a form service such as Formspree, Netlify Forms or Web3Forms.
+Open `index.html`, or run `npx serve .` in this folder.
