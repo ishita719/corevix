@@ -111,6 +111,7 @@ const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-
 
 /* ---- Icons, one line style, 24 x 24 ---- */
 const P = {
+  flag: "M5 21V4M5 4h13l-3 4.500 3 4.500H5",
   phone: "M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z", mail: "M3 5h18v14H3zM3 6l9 7 9-7",
   folder: "M3 6h6l2 2h10v11H3z", data: "M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3",
   flow: "M3 4h6v6H3zM15 14h6v6h-6zM9 7h6a3 3 0 0 1 3 3v4", chart: "M4 4v16h16M8.500 16v-4M12.500 16V8M16.500 16v-6", person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-7 8-7s8 3 8 7",
@@ -272,10 +273,8 @@ ${S.map(s => `      <a href="${s.file}">${ic(MAIN[s.k])}<b>${s.nav}</b><span>${S
       <h2 class="stretch">What you get with Corevix</h2>
       <div class="bento">
         <div class="tile navy big"><div><h3>One team, four services</h3><p>Operations, support, software and automation, joined up behind your business.</p></div>${laptop()}</div>
-        <div class="tile wide"><div><h3>Working to your hours</h3><p>Operational support tailored to international time zones, from our base in Gurugram.</p><p class="live-time"><b data-tz="Asia/Kolkata">--:--</b> in Gurugram now<span data-today></span></p>
+        <div class="tile hours"><div><h3>Working to your hours</h3><p>Operational support tailored to international time zones, from our base in Gurugram.</p><p class="live-time"><b data-tz="Asia/Kolkata">--:--</b> in Gurugram now<span data-today></span></p>
           <dl class="cities"><div><dt>New York</dt><dd><b data-tz="America/New_York">--:--</b></dd></div><div><dt>London</dt><dd><b data-tz="Europe/London">--:--</b></dd></div><div><dt>Dubai</dt><dd><b data-tz="Asia/Dubai">--:--</b></dd></div></dl></div>${clock}</div>
-        <div class="tile"><h3>Registered and compliant</h3><dl class="record"><div><dt>Founded</dt><dd>June 2026</dd></div><div><dt>Registration</dt><dd>MSME</dd></div><div><dt>Tax</dt><dd>GST compliant</dd></div><div><dt>Office</dt><dd><a href="${MAP}" target="_blank" rel="noopener">Sector 47, Gurugram</a></dd></div></dl></div>
-        <div class="tile blue"><h3>Dedicated people</h3><p>Technical executives who get to know your systems. Reach us directly.</p><div class="direct"><a href="${TEL}">${ic("phone")}${PHONE}</a><a href="mailto:${EMAIL}">${ic("mail")}${EMAIL.replace("@", "<wbr>@")}</a></div></div>
       </div>
     </section>
 
@@ -355,7 +354,13 @@ page("about.html", `About Us | ${BRAND}`, "Founded in June 2026 and headquartere
     <section class="say white"><p class="fill">We act as an extension of your core team, handling critical technical workflows, operational administration, and digital infrastructure so your leadership can stay focused on growth. Registered as an MSME and GST-compliant enterprise, we combine process discipline with responsive, client-first delivery.</p></section>
     <section class="list mist">
       <h2 class="stretch">Company details</h2>
-      ${rows([["Company name", BRAND], ["Founded", "June 2026"], ["Nature of business", "IT services and back-end operational support for overseas corporate clients"], ["Registration", "MSME registered and GST compliant"], ["Registered address", ADDR]])}
+      <p class="lead">${BRAND} is a registered Indian business providing IT services and back-end operational support to overseas corporate clients.</p>
+      <div class="facts">
+        <div class="card">${ic("flag")}<h3>Founded in June 2026</h3><p>Set up to support international businesses from India.</p></div>
+        <div class="card">${ic("shield")}<h3>MSME registered</h3><p>Registered in India as a micro, small and medium enterprise.</p></div>
+        <div class="card">${ic("doc")}<h3>GST compliant</h3><p>Compliant with India's Goods and Services Tax.</p></div>
+        <a class="card" href="${MAP}" target="_blank" rel="noopener">${ic("pin")}<h3>Registered office</h3><p>${ADDR}, India</p><span class="go-on">Open in Google Maps</span></a>
+      </div>
     </section>
     <section class="list white">
       <h2 class="stretch">What we take care of</h2>
@@ -366,7 +371,7 @@ ${cta("Let's talk about your operations")}`);
 page("contact.html", `Contact | ${BRAND}`, "Talk to Corevix Enterprises about back-end operational support, IT support, web and application solutions, or process automation.", `
     <section class="top navy solo">
       <div><h1 class="stretch">Tell us what you need</h1>
-      <div class="reach"><a class="big-link" href="${TEL}">${PHONE}</a><a class="big-link" href="mailto:${EMAIL}">${EMAIL}</a></div></div>
+      <p>Send an enquiry, or call or email our team in Gurugram.</p></div>
       ${orbit}
     </section>
     <section class="contact mist">
@@ -386,7 +391,10 @@ page("contact.html", `Contact | ${BRAND}`, "Talk to Corevix Enterprises about ba
         <div class="btns"><button class="btn" type="submit" value="email">Send by email</button>${WHATSAPP ? '<button class="btn btn-line" type="submit" value="whatsapp">Send on WhatsApp</button>' : ""}</div>
         <p class="note" role="status">Your enquiry opens in your own email app, ready for you to send.</p>
       </form>
-      <aside>${ic("pin")}<h2>Registered address</h2><p>${ADDR}, India</p><a href="${MAP}" target="_blank" rel="noopener">Open in Google Maps</a></aside>
+      <aside>
+        <div class="side blue"><h2>Talk to us directly</h2><p>Speak to our team about the support you need.</p><div class="direct"><a href="${TEL}">${ic("phone")}${PHONE}</a><a href="mailto:${EMAIL}">${ic("mail")}${EMAIL.replace("@", "<wbr>@")}</a></div></div>
+        <div class="side">${ic("pin")}<h2>Registered address</h2><p>${ADDR}, India</p><a href="${MAP}" target="_blank" rel="noopener">Open in Google Maps</a></div>
+      </aside>
     </section>`);
 
 page("404.html", `Page not found | ${BRAND}`, "The page you are looking for could not be found.", `

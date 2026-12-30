@@ -449,3 +449,15 @@ details, details:last-child { border-width: 1px; }
   .flow li:not(:last-child)::before, .flow li:not(:last-child)::after { left: 31px; right: auto; top: 72px; bottom: 8px; width: 2px; height: auto; }
   @keyframes line-in { from { transform: scaleY(0); } }
 }
+
+/* Home: two balanced tiles */
+.bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile.big { grid-column: auto; grid-row: auto; }
+.tile.hours { flex-direction: column-reverse; justify-content: space-between; gap: 24px; } .hours h3 { font-size: 1.375rem; } .hours .clock { width: min(270px, 70%); margin: 14px auto 6px; } .hours .cities { justify-content: space-between; } .hours .cities b { font-size: 1.25rem; }
+@media (max-width: 1000px) { .bento { grid-template-columns: minmax(0, 1fr); } }
+/* About: company facts. Contact: side cards */
+.lead { font-size: 1.125rem; max-width: 60ch; margin: -20px 0 32px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.contact aside { background: none; box-shadow: none; padding: 0; display: grid; gap: 16px; align-content: start; }
+.side { padding: 28px; border-radius: 16px; box-shadow: var(--lift); } .side:not(.blue) { background: #fff; } .side.blue p { color: #D7E1FB; } .side h2 { margin: 0 0 8px; } .side > .ic { margin-bottom: 18px; }
+.contact aside .direct a { display: flex; margin: 0; } .side .direct { padding-top: 18px; } .contact aside .direct .ic { width: 20px; height: 20px; padding: 0; margin: 0; background: none; color: #fff; }
+@media (max-width: 1240px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .facts { grid-template-columns: minmax(0, 1fr); } }
