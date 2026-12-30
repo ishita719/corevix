@@ -11,7 +11,7 @@ It is a static site with plain HTML, CSS and JavaScript. There is no build step,
 
 ## Before going live
 
-1. **Add your contact details.** Open `assets/js/main.js` and fill in the `CONTACT` block at the top (email, phone, WhatsApp). Empty values stay hidden. The contact form only sends once at least an email or WhatsApp number is set.
+1. **Replace the temporary email (`info@example.com`) and add your contact details.** Open `assets/js/main.js` and fill in the `CONTACT` block at the top (email, phone, WhatsApp). Empty values stay hidden. The contact form only sends once at least an email or WhatsApp number is set.
 2. **Set your domain** in the page `<head>` tags if you want canonical URLs and a sitemap (see below).
 3. **Check the supporting text** on the service pages and the FAQ matches how you work.
 

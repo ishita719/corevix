@@ -9,7 +9,7 @@
      whatsapp: digits only with country code, e.g. "919876543210"
      ====================================================================== */
   var CONTACT = {
-    email: "",
+    email: "info@example.com",   // TEMPORARY placeholder: replace with the real address
     phone: "",
     whatsapp: ""
   };
