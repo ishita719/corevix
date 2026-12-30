@@ -84,6 +84,9 @@ const scenes = {
 };
 const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${k === "web" ? ' data-small="158 66 432 366"' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
 
+// the logo mark, large, for pages without a picture
+const orbit = '<svg class="orbit" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" class="track-ring"/><path pathLength="1" d="M314.900 296.400A150 150 0 1 1 314.900 103.600"/><circle cx="200" cy="200" r="42" class="core"/><g class="moon"><circle cx="390" cy="200" r="10"/></g></svg>';
+
 /* ---- Content ---------------------------------------------------------------- */
 const S = [
   { file: "back-end-operations.html", k: "ops", bg: "teal", nav: "Operations", name: "Back-End Operational Support",
@@ -146,7 +149,7 @@ function page(file, title, desc, main) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&amp;family=Inter:wght@600&amp;text=corevixENTRPIS&amp;display=swap">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script>(function (r) { r.classList.add("js"); try { if (!sessionStorage.seen) { sessionStorage.seen = 1; r.classList.add("first"); } } catch (e) {} setTimeout(function () { r.classList.add("go"); }, 2500); })(document.documentElement)</script>${file === "index.html" ? `\n  <script type="application/ld+json">${JSON.stringify(org)}</script>` : ""}
+  <script>(function (r) { r.classList.add("js"); try { if (!sessionStorage.seen) { sessionStorage.seen = 1; r.classList.add("first"); } if (sessionStorage.pic) { delete sessionStorage.pic; r.classList.add("arrived"); } } catch (e) {} setTimeout(function () { r.classList.add("go"); }, 2500); })(document.documentElement)</script>${file === "index.html" ? `\n  <script type="application/ld+json">${JSON.stringify(org)}</script>` : ""}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -208,7 +211,7 @@ page("index.html", "Corevix Enterprises | IT Services &amp; Back-End Operations"
     </section>
 
     <div id="services">
-${S.map(s => `      <section class="panel" aria-label="${s.name}">
+${S.map(s => `      <section class="panel" id="${s.k}" aria-label="${s.name}">
         <div class="panel-in ${s.bg}">
           <div class="panel-copy">
             <h2>${s.name}</h2>
@@ -217,6 +220,7 @@ ${S.map(s => `      <section class="panel" aria-label="${s.name}">
             <a class="btn" href="${s.file}">More about ${s.nav === "IT support" ? "IT support" : s.nav.toLowerCase()}</a>
           </div>
           ${scene(s.k)}
+          <nav class="track" aria-label="Services">${S.map(o => `<a href="#${o.k}"${o === s ? ' class="on"' : ""}>${o.nav}</a>`).join("")}</nav>
         </div>
       </section>`).join("\n")}
     </div>
@@ -271,6 +275,7 @@ page("about.html", `About Us | ${BRAND}`, "Founded in June 2026 and headquartere
     <section class="top teal solo">
       <div><h1 class="stretch">Built to help international businesses run smoother and scale faster</h1>
       <p>Founded in June 2026 and headquartered in Gurugram, India, Corevix Enterprises is an IT services and back-end operational support firm.</p></div>
+      ${orbit}
     </section>
     <section class="say white"><p class="fill">We act as an extension of your core team, handling critical technical workflows, operational administration, and digital infrastructure so your leadership can stay focused on growth. Registered as an MSME and GST-compliant enterprise, we combine process discipline with responsive, client-first delivery.</p></section>
     <section class="list mist">
@@ -287,6 +292,7 @@ page("contact.html", `Contact | ${BRAND}`, "Talk to Corevix Enterprises about ba
     <section class="top navy solo">
       <div><h1 class="stretch">Tell us what you need</h1>
       <div class="reach"><a class="big-link" href="${TEL}">${PHONE}</a><a class="big-link" href="mailto:${EMAIL}">${EMAIL}</a></div></div>
+      ${orbit}
     </section>
     <section class="contact white">
       <form id="enquiry" novalidate data-email="${EMAIL}" data-whatsapp="${WHATSAPP}">
@@ -311,6 +317,7 @@ page("contact.html", `Contact | ${BRAND}`, "Talk to Corevix Enterprises about ba
 page("404.html", `Page not found | ${BRAND}`, "The page you are looking for could not be found.", `
     <section class="top navy solo tall">
       <div><h1 class="stretch">We can't find that page</h1><p>It has moved or doesn't exist. Check the address, or head back to the home page.</p><a class="btn" href="index.html">Go to the home page</a></div>
+      ${orbit}
     </section>`);
 
 fs.writeFileSync("robots.txt", "User-agent: *\nAllow: /\n" + (SITE ? `\nSitemap: ${SITE}/sitemap.xml\n` : ""));

@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&amp;family=Inter:wght@600&amp;text=corevixENTRPIS&amp;display=swap">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script>(function (r) { r.classList.add("js"); try { if (!sessionStorage.seen) { sessionStorage.seen = 1; r.classList.add("first"); } } catch (e) {} setTimeout(function () { r.classList.add("go"); }, 2500); })(document.documentElement)</script>
+  <script>(function (r) { r.classList.add("js"); try { if (!sessionStorage.seen) { sessionStorage.seen = 1; r.classList.add("first"); } if (sessionStorage.pic) { delete sessionStorage.pic; r.classList.add("arrived"); } } catch (e) {} setTimeout(function () { r.classList.add("go"); }, 2500); })(document.documentElement)</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -49,6 +49,7 @@
     <section class="top navy solo">
       <div><h1 class="stretch">Tell us what you need</h1>
       <div class="reach"><a class="big-link" href="tel:+919478705865">+91 94787 05865</a><a class="big-link" href="mailto:corevixenterprises@gmail.com">corevixenterprises@gmail.com</a></div></div>
+      <svg class="orbit" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" class="track-ring"/><path pathLength="1" d="M314.900 296.400A150 150 0 1 1 314.900 103.600"/><circle cx="200" cy="200" r="42" class="core"/><g class="moon"><circle cx="390" cy="200" r="10"/></g></svg>
     </section>
     <section class="contact white">
       <form id="enquiry" novalidate data-email="corevixenterprises@gmail.com" data-whatsapp="">

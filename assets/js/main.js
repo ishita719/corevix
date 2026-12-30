@@ -80,7 +80,13 @@
       if (el.dataset.a === "draw") el.setAttribute("stroke-dasharray", "1 1");
       return { el: el, kind: el.dataset.a, from: t[0], span: t[1] - t[0], x: b.x, y: b.y + b.height };
     });
-    return { svg: svg, panel: svg.closest(".panel"), p: -1, target: 1, draw: function (p) {
+    // small loops that keep a finished picture working: rows refill, tickets resolve, a light runs along each line
+    $$('[data-a="x"], [data-a="fade"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
+    if (svg.dataset.scene === "ops") $$('[data-a="show"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
+    if (!still && svg.dataset.scene !== "auto") $$('[data-a="draw"]', svg).forEach(function (el) {
+      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FFD9B8" : "#9BE3DE"); el.after(light);
+    });
+    return { svg: svg, panel: svg.closest(".panel"), p: -1, target: 1, seen: false, live: false, draw: function (p) {
       parts.forEach(function (a) {
         var k = out(clamp((p - a.from) / a.span, 0, 1)), el = a.el;
         if (a.kind === "draw") { el.setAttribute("stroke-dashoffset", 1 - k); el.setAttribute("opacity", k ? 1 : 0); }
@@ -106,10 +112,22 @@
   else {
     scenes.forEach(function (s) {
       if (s.panel) return;
-      s.p = 0; s.draw(0); s.target = 0;
-      setTimeout(function () { s.start = performance.now(); }, 350);
+      var arrived = document.documentElement.classList.contains("arrived");   // carried over from the home page, already drawn
+      s.p = s.target = arrived ? 1 : 0; s.draw(s.p);
+      if (!arrived) setTimeout(function () { s.start = performance.now(); }, 350);
       s.svg.addEventListener("click", function () { s.start = performance.now(); });
     });
+    var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { scenes.forEach(function (s) { if (s.svg === e.target) s.seen = e.isIntersecting; }); }); }, { threshold: .3 });
+    scenes.forEach(function (s) {
+      eye.observe(s.svg);
+      // opening a service page carries its picture across
+      var more = s.panel && $(".panel-copy .btn", s.panel);
+      if (more && "PageRevealEvent" in window) more.addEventListener("click", function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        s.svg.style.viewTransitionName = "picture"; try { sessionStorage.pic = 1; } catch (x) {}
+      });
+    });
+    addEventListener("pageshow", function (e) { if (e.persisted) scenes.forEach(function (s) { if (s.panel) s.svg.style.viewTransitionName = ""; }); });
     sceneTargets();
     addEventListener("scroll", sceneTargets, { passive: true });
     addEventListener("resize", sceneTargets);
@@ -118,7 +136,9 @@
         if (s.start) s.target = clamp((now - s.start) / 2600, 0, 1);
         var next = s.p < 0 ? s.target : s.p + (s.target - s.p) * .14;
         if (Math.abs(next - s.target) < .0008) next = s.target;
-        if (next !== s.p) { s.p = next; s.draw(next); }
+        if (next !== s.p) { s.p = next; s.draw(next); if (s.panel) s.panel.style.setProperty("--p", next.toFixed(3)); }
+        var live = s.seen && s.p === 1;
+        if (live !== s.live) { s.live = live; s.svg.classList.toggle("live", live); }
       });
       requestAnimationFrame(loop);
     })(performance.now());
@@ -140,7 +160,7 @@
   var globe = $(".globe");
   if (globe) (function () {
     var cv = $("canvas", globe), ctx = cv.getContext("2d"), pauseBtn = $(".pause", globe);
-    var RAD = Math.PI / 180, W, H, R, cx, cy, lon = 48, tilt = -8, clock = 0, last = 0, paused = false, seen = true, running = false, drag = null, extra = 0;
+    var RAD = Math.PI / 180, W, H, R, cx, cy, lon = 48, tilt = -8, clock = 0, last = 0, paused = false, seen = true, running = false, drag = null, extra = 0, leanX = 0, leanY = 0, aimX = 0, aimY = 0;
     // simplified coastlines, as longitude,latitude pairs
     var LAND = [
       "-168,66,-162,70,-156,71,-141,70,-128,70,-115,68,-95,68,-94,72,-85,69,-82,67,-87,64,-94,60,-92,57,-82,55,-80,51,-79,55,-77,62,-70,61,-65,59,-61,56,-56,52,-60,50,-65,49,-61,46,-66,44,-70,43,-74,40,-76,36,-81,32,-80,26,-82,28,-84,30,-90,29,-97,27,-97,21,-94,18,-90,21,-87,21,-88,16,-83,15,-83,10,-78,9,-80,7,-85,10,-92,14,-97,16,-105,20,-109,25,-113,31,-110,23,-115,28,-117,33,-121,35,-124,40,-124,48,-130,54,-135,59,-145,60,-152,59,-158,56,-164,55,-158,59,-165,61,-161,64",
@@ -207,7 +227,7 @@
       ctx.stroke();
     }
     function draw() {
-      cl = Math.cos((lon + extra) * RAD); sl = Math.sin((lon + extra) * RAD); ct = Math.cos(tilt * RAD); st = Math.sin(tilt * RAD);
+      cl = Math.cos((lon + extra + leanX) * RAD); sl = Math.sin((lon + extra + leanX) * RAD); ct = Math.cos((tilt + leanY) * RAD); st = Math.sin((tilt + leanY) * RAD);
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = "#102B4B"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
       ctx.strokeStyle = "rgba(169,226,222,.45)"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -248,6 +268,7 @@
     function frame(now) {
       if (paused || !seen || document.hidden) { running = false; return; }
       var dt = Math.min((now - last) / 1000, .05); last = now; clock += dt;
+      leanX += (aimX - leanX) * Math.min(1, dt * 2.5); leanY += (aimY - leanY) * Math.min(1, dt * 2.5);
       if (!drag) { lon = W < 700 ? 66 - 40 * Math.sin(clock / 14) : 48 - 66 * Math.sin(clock / 14); extra *= Math.pow(.35, dt); }   // sweeps between Europe, Asia and the Atlantic
       draw(); requestAnimationFrame(frame);
     }
@@ -257,6 +278,8 @@
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) go(); }).observe(globe);
     document.addEventListener("visibilitychange", go);
     pauseBtn.addEventListener("click", function () { paused = !paused; pauseBtn.textContent = paused ? "Play" : "Pause"; pauseBtn.setAttribute("aria-pressed", paused); go(); });
+    globe.parentNode.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { aimX = (e.clientX / innerWidth - .5) * 9; aimY = (.5 - e.clientY / innerHeight) * 5; } });
+    globe.parentNode.addEventListener("pointerleave", function () { aimX = aimY = 0; });
     cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, from: extra }; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener("pointermove", function (e) { if (drag) { extra = drag.from - (e.clientX - drag.x) / R / RAD; if (paused || still) draw(); } });
     ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
