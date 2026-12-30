@@ -28,7 +28,7 @@ Edits made directly in the HTML files are lost the next time the script runs. Se
 - **Colours:** navy `#0B1F3A`, teal `#0B6E78`, mist `#E9F3F3`, white. Saffron `#FF7A1A` is a small accent only
 - **Type:** Archivo. The logo keeps its own Sora lettering
 - **Hero:** a globe drawn on canvas. Daylight and city times are real; the coastline is a simplified dot pattern. Cities are listed in `assets/js/main.js`
-- **Services:** each picture builds itself as you scroll. The screens show sample content
+- **Services:** each picture builds itself as you scroll. The web and apps screen uses real company details and live times; the operations and helpdesk screens show sample content
 - **Time zones:** a sliding line compares office hours, using real local times
 - Visitors who ask their device for less motion get the finished, still version
 
