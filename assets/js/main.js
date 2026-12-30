@@ -47,14 +47,13 @@
   /* ---- Service pictures: each part plays over its own slice of progress 0..1 ---- */
   var out = function (t) { return 1 - Math.pow(1 - t, 3); };
   // live local times inside the web and apps picture
-  function tellTime() { $$("[data-tz]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.tz, hour: "2-digit", minute: "2-digit" }).format(new Date()); }); }
+  function tellTime() { $$("text[data-tz]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.tz, hour: "2-digit", minute: "2-digit" }).format(new Date()); }); }
   tellTime(); setInterval(tellTime, 15000);
   // on phones, zoom in so the words stay readable
   var phone = matchMedia("(max-width: 640px)");
   function fitScenes() {
     $$("[data-small]").forEach(function (s) {
       s.setAttribute("viewBox", phone.matches ? s.dataset.small : "0 0 600 440");
-      s.style.overflow = phone.matches ? "hidden" : "";
     });
   }
   fitScenes(); phone.addEventListener("change", fitScenes);

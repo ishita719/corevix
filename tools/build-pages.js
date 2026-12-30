@@ -21,7 +21,9 @@ const logo = (ink, sub, dot) => `<svg viewBox="0 0 262 64" role="img" aria-label
 const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.z || 14}" font-weight="${o.w || 500}" fill="${o.c || "#0B1F3A"}"${o.a ? ` text-anchor="${o.a}"` : ""}${o.x || ""}>${s}</text>`;
 const A = (kind, a, b) => ` data-a="${kind}" data-t="${a},${b}"`;
 const box = (x, y, w, h, c, r = 0, x2 = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"${x2}/>`;
-const card = (x, y, w, h) => box(x, y, w, h, "#fff", 12, ' stroke="#C9D8DC"');
+// soft shadow from stacked shapes: lighter to animate than a blur filter
+const shadow = (x, y, w, h, r) => [12, 10, 8, 6, 4, 2].map(g => box(x - g, y - g + 8, w + 2 * g, h + 2 * g, "#0B1F3A", r + g, ' opacity=".025"')).join("");
+const card = (x, y, w, h) => shadow(x, y, w, h, 14) + box(x, y, w, h, "#fff", 14, ' stroke="#D9E4E7"');
 const tickIcon = (x, y, a, b) => `<g${A("show", a, b)}><circle cx="${x}" cy="${y}" r="10" fill="#0B6E78"/><path d="M${x - 4.5} ${y + .5}l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 const scenes = {
   ops() {
@@ -40,25 +42,36 @@ const scenes = {
       + tk.map(([a, b], i) => { const y = 222 + i * 62, t = .3 + i * .18; return `<g${A("show", .06 + i * .08, .22 + i * .08)}><path d="M48 ${y - 6}h504" stroke="#DCE7E9"/>` + T(48, y + 21, a, { z: 15, w: 650 }) + T(48, y + 41, b, { z: 13, c: "#5A6B7D" }) + box(452, y + 8, 100, 30, "#FFE8D6", 15) + T(502, y + 28, "Open", { z: 13, w: 600, c: "#8A3A00", a: "middle" }) + `<g${A("fade", t + .12, t + .24)}>` + box(452, y + 8, 100, 30, "#0B6E78", 15) + T(502, y + 28, "Resolved", { z: 13, w: 600, c: "#fff", a: "middle" }) + "</g></g>"; }).join("");
   },
   // Real details only: our services, contact details and stages, plus live local times (set in main.js).
+  // Real details only: our services, contact details and stages, plus live local times (set in main.js).
   web() {
-    const grey = "#43566A";
+    const ink = "#0B1F3A", teal = "#0B6E78", grey = "#526477", rule = "#E1EAEC";
     const show = (a, b, s) => `<g${A("show", a, b)}>${s}</g>`;
+    const icon = (x, y, d, c, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="${d}" fill="none" stroke="${c}" stroke-width="${1.6 / s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const I = {
+      ops: "M2 14V8M8 14V2M14 14V5", support: "M2 3h12v8H7l-3 3v-3H2z", web: "M1.5 2.5h13v11h-13zM1.5 6h13", auto: "M2 2h5v5H2zM9 9h5v5H9zM7 4.5h4.5V9",
+      mail: "M1.5 3h13v10h-13zM1.5 4l6.5 5 6.5-5", phone: "M3 1.5h3l1.5 4-2 1.3a9 9 0 0 0 3.7 3.7l1.3-2 4 1.5v3c0 .8-.7 1.5-1.5 1.5C6.800 14.500 1.500 9.200 1.500 3c0-.8.7-1.500 1.500-1.500z", pin: "M8 15s5-4.600 5-8.500a5 5 0 0 0-10 0C3 10.400 8 15 8 15zM8 8.200a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400z"
+    };
     const [user, host] = EMAIL.split("@");
+    const menu = [["Operations", "ops"], ["IT support", "support"], ["Web &amp; apps", "web"], ["Automation", "auto"], ["Contact", "mail"]];
     const cities = [["Gurugram", "Asia/Kolkata"], ["London", "Europe/London"], ["New York", "America/New_York"]];
-    const stages = [["Design", 282, 40], ["Development", 308, 60], ["Cloud hosting", 354, 40], ["Maintenance", 380, 60]];
-    return card(20, 30, 500, 360) + '<path d="M20 66h500" stroke="#C9D8DC"/>' + [40, 56, 72].map(x => `<circle cx="${x}" cy="48" r="4.5" fill="#C9D8DC"/>`).join("")
-      + box(96, 38, 230, 20, "#F1F7F7", 10) + T(110, 53, BRAND, { z: 13, c: grey })
-      + box(36, 82, 108, 292, "#0B1F3A", 6, A("y", 0, .16))
-      + ["Operations", "IT support", "Web &amp; apps", "Automation", "About", "Contact"].map((t, i) => show(.12 + i * .03, .24 + i * .03, (i === 2 ? box(42, 92 + i * 34, 96, 30, "#0B6E78", 5) : "") + T(52, 112 + i * 34, t, { z: 14, w: i === 2 ? 650 : 500, c: i === 2 ? "#fff" : "#D5E0EA" }))).join("")
-      + show(.2, .32, T(160, 104, "Web &amp; app projects", { z: 18, w: 700 }) + T(496, 104, "Time now", { z: 13, c: grey, a: "end" }))
-      + cities.map(([t, tz], i) => show(.26 + i * .06, .4 + i * .06, box(160 + i * 116, 118, 104, 68, i ? "#E9F3F3" : "#0B6E78", 6) + T(172 + i * 116, 140, t, { z: 14, c: i ? grey : "#fff" }) + T(172 + i * 116, 172, "--:--", { z: 25, w: 700, c: i ? "#0B1F3A" : "#fff", x: ` data-tz="${tz}"` }))).join("")
-      + show(.42, .54, box(160, 198, 336, 176, "#fff", 6, ' stroke="#DCE7E9"') + T(174, 224, "From first design to upkeep", { z: 15, w: 650 }))
-      + stages.map(([t, x, w], i) => show(.48 + i * .07, .58 + i * .07, `<path d="M174 ${240 + i * 32}h308" stroke="#E4EEF0"/>` + T(174, 261 + i * 32, t, { z: 14 })) + box(x, 249 + i * 32, w, 15, i === 3 ? "#0B1F3A" : "#0B6E78", 4, A("x", .52 + i * .08, .68 + i * .08))).join("")
-      + `<g${A("rise", .68, .94)}>` + box(430, 196, 160, 238, "#0B1F3A", 20) + box(436, 202, 148, 226, "#fff", 15) + box(490, 207, 40, 5, "#0B1F3A", 2.5) + T(448, 234, "Contact us", { z: 16, w: 700 })
-      + T(448, 256, "Call", { z: 13, c: grey }) + T(448, 273, PHONE, { z: 14, w: 650 }) + '<path d="M448 283h124" stroke="#DCE7E9"/>'
-      + T(448, 300, "Email", { z: 13, c: grey }) + T(448, 316, user, { z: 13, w: 650 }) + T(448, 331, "@" + host, { z: 13, w: 650 }) + '<path d="M448 341h124" stroke="#DCE7E9"/>'
-      + T(448, 358, "Office", { z: 13, c: grey }) + T(448, 374, "Sector 47, Gurugram", { z: 13, w: 650 })
-      + box(448, 386, 124, 30, "#FF8A33", 6) + T(510, 406, "Send an enquiry", { z: 14, w: 650, a: "middle" }) + "</g>";
+    const stages = [["Design", "Clear screens and user journeys"], ["Development", "Portals built to your requirements"], ["Cloud hosting", "Use it wherever your team works"], ["Maintenance", "Updates, fixes and improvements"]];
+    const sy = i => 214 + i * 47;
+    return `<g class="frame">${card(8, 16, 584, 388)}<path d="M8 62h584M150 62v342" stroke="${rule}"/></g>`
+      + logo(ink, grey, teal).replace("<svg ", '<svg x="22" y="25" width="115" height="28" class="frame" ')
+      + `<g class="frame">` + T(572, 44, "New enquiry", { z: 13, w: 600, c: teal, a: "end" }) + "</g>"
+      + '<g class="frame">' + menu.map(([t, k], i) => { const on = i === 2, y = 76 + i * 38; return show(.02 + i * .03, .14 + i * .03, (on ? box(18, y, 122, 32, "#E3F0F0", 7) : "") + icon(28, y + 8, I[k], on ? teal : grey) + T(53, y + 21, t, { z: 14, w: on ? 650 : 500, c: on ? teal : "#33465B" })); }).join("") + "</g>"
+      + show(.12, .26, T(168, 92, "Web &amp; application solutions", { z: 18, w: 700 }))
+      + show(.2, .34, `<rect x="168" y="108" width="406" height="62" rx="9" fill="#F5F9F9" stroke="${rule}"/><path d="M303 120v38M439 120v38" stroke="#D3DFE2"/>`
+        + cities.map(([t, tz], i) => T(184 + i * 136, 131, t, { z: 13, c: grey }) + T(184 + i * 136, 156, "--:--", { z: 21, w: 700, c: i ? ink : teal, x: ` data-tz="${tz}"` })).join(""))
+      + `<path d="M180 ${sy(0)}V${sy(3)}" stroke="#D3DFE2" stroke-width="2"/><path pathLength="1" d="M180 ${sy(0)}V${sy(3)}" stroke="${teal}" stroke-width="2"${A("draw", .34, .8)}/>`
+      + stages.map(([t, d], i) => `<circle cx="180" cy="${sy(i)}" r="10" fill="#fff" stroke="#B9CBD0" stroke-width="2"/>` + tickIcon(180, sy(i), .34 + i * .13, .42 + i * .13) + show(.32 + i * .13, .46 + i * .13, T(202, sy(i) - 1, t, { z: 15, w: 650 }) + T(202, sy(i) + 17, d, { z: 13, c: grey }))).join("")
+      + `<g${A("rise", .6, .92)}>` + shadow(434, 186, 150, 240, 22) + box(434, 186, 150, 240, ink, 22) + box(438, 190, 142, 232, "#fff", 18)
+      + `<path d="M438 226v-18a18 18 0 0 1 18-18h106a18 18 0 0 1 18 18v18z" fill="${teal}"/>` + T(452, 214, "Contact us", { z: 15, w: 650, c: "#fff" })
+      + icon(452, 238, I.phone, teal, .85) + T(472, 249, "Call", { z: 13, c: grey }) + T(452, 267, PHONE, { z: 14, w: 650 })
+      + `<path d="M452 278h114M452 338h114" stroke="${rule}"/>`
+      + icon(452, 287, I.mail, teal, .85) + T(472, 298, "Email", { z: 13, c: grey }) + T(452, 314, user, { z: 12, w: 650 }) + T(452, 328, "@" + host, { z: 12, w: 650 })
+      + icon(452, 347, I.pin, teal, .85) + T(472, 358, "Office", { z: 13, c: grey }) + T(452, 375, "Gurugram, India", { z: 14, w: 650 })
+      + box(452, 386, 114, 28, ink, 7) + T(509, 405, "Send enquiry", { z: 13, w: 650, c: "#fff", a: "middle" }) + "</g>";
   },
   auto() {
     const n = [[24, 60, "New request"], [226, 60, "Check details"], [428, 60, "Assign owner"], [428, 188, "Update records"], [226, 188, "Notify client"], [24, 188, "Add to report"]];
@@ -69,7 +82,7 @@ const scenes = {
       + `<g${A("show", .9, 1)}>` + T(300, 306, "One request in. Every step handled.", { z: 17, w: 600, c: "#fff", a: "middle" }) + "</g></g>";
   }
 };
-const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${k === "web" ? ' data-small="150 72 442 364"' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
+const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${k === "web" ? ' data-small="158 66 432 366"' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
 
 /* ---- Content ---------------------------------------------------------------- */
 const S = [

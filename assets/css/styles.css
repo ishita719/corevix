@@ -235,5 +235,4 @@ a.row:hover h3 { font-stretch: 125%; }
   .panel { height: auto; } .panel-in { position: relative; top: 0; height: auto; min-height: 80vh; }
   .hint, .pause, .runner { display: none; }
 }
-.scene text { font-family: Archivo, sans-serif; }
-@media (max-width: 640px) { [data-small] > rect:first-child { stroke: none; } }
+@media (max-width: 640px) { .frame, .frame * { visibility: hidden; } }
