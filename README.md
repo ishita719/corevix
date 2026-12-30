@@ -29,7 +29,7 @@ Edits made directly in the HTML files are lost the next time the script runs. Se
 - **Type:** Archivo. The logo keeps its own Sora lettering
 - **Hero:** a globe drawn on canvas. Daylight and city times are real; the coastline is a simplified dot pattern. Cities are listed in `assets/js/main.js`
 - **Depth:** lit colour fields, one icon set (`P` in `tools/build-pages.js`), and layered cards
-- **What you get:** four tiles built from company facts, with a live Gurugram clock
+- **What you get:** four tiles built from company facts: a working Gurugram wall clock with client city times, the company record, direct contact links, and a laptop showing the real service pages. Those four pictures are `assets/img/screen-*.webp`; retake them (1200 x 750) if the service pages change
 - **Services:** each picture builds itself as you scroll. The web and apps screen uses real company details and live times; the operations and helpdesk screens show sample content
 - **Time zones:** a sliding line compares office hours, using real local times
 - **Motion:** headline words rise into place, lists wipe in so their rules draw, service panels slide over one another, finished pictures keep working for a few rounds, a picture travels with you to its service page, and the logo draws itself on the first visit

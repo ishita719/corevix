@@ -86,6 +86,7 @@ const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-
 
 /* ---- Icons, one line style, 24 x 24 ---- */
 const P = {
+  phone: "M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z", mail: "M3 5h18v14H3zM3 6l9 7 9-7",
   folder: "M3 6h6l2 2h10v11H3z", data: "M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3",
   flow: "M3 4h6v6H3zM15 14h6v6h-6zM9 7h6a3 3 0 0 1 3 3v4", chart: "M4 4v16h16M8.500 16v-4M12.500 16V8M16.500 16v-6", person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-7 8-7s8 3 8 7",
   wrench: "M14 6a4.500 4.500 0 0 1 6-2.500L17 6.500l.500 2 2 .500 3-3a4.500 4.500 0 0 1-6 5.500L8 20a2.100 2.100 0 0 1-3-3z", server: "M3 4h18v7H3zM3 13h18v7H3zM7 7.500h.01M7 16.500h.01", chat: "M4 4h16v12H10l-4 4v-4H4z",
@@ -98,14 +99,17 @@ const ICONS = { ops: ["folder", "data", "flow", "chart"], support: ["person", "w
 const MAIN = { ops: "chart", support: "chat", web: "web", auto: "flow" };
 const SHORT = { ops: "Administration, data and reporting", support: "Helpdesk, troubleshooting and systems", web: "Portals, cloud applications and upkeep", auto: "Workspaces, documents and tracking" };
 const cards = (a, cls = "") => `<div class="cards ${cls}">${a.map(([h, p, icon, href]) => `<${href ? `a href="${href}"` : "div"} class="card">${ic(icon)}<h3>${h}</h3><p>${p}</p>${href ? '<span class="go-on">See details</span>' : ""}</${href ? "a" : "div"}>`).join("")}</div>`;
-// four services around one team
-const hub = () => {
-  const at = [["ops", 82, 78], ["support", 378, 78], ["web", 82, 236], ["auto", 378, 236]];
-  return `<svg class="hub" viewBox="0 0 460 330" aria-hidden="true"><circle cx="230" cy="157" r="112" class="hub-ring"/>${at.map(([k, x, y], i) => { const d = `M230 157C${x < 230 ? 170 : 290} 157 ${x < 230 ? 150 : 310} ${y} ${x} ${y}`; return `<path d="${d}" class="hub-line"/><path pathLength="1" d="${d}" class="hub-light" style="--n:${i}"/>`; }).join("")}
-    <circle cx="230" cy="157" r="50" fill="#fff"/><g transform="translate(192 119) scale(1.180)"><path d="M48.850 46.140 A22 22 0 1 1 48.850 17.860" fill="none" stroke="#1A3766" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#FF7A1A"/></g>
-    ${at.map(([k, x, y]) => `<circle cx="${x}" cy="${y}" r="32" class="hub-node"/><g transform="translate(${x - 13} ${y - 13}) scale(1.080)"><path d="${P[MAIN[k]]}" fill="none" stroke="#BFD9FA" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></g><text x="${x}" y="${y + 55}" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${S.find(s => s.k === k).nav}</text>`).join("")}</svg>`;
-};
-const clock = '<svg class="clock" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/>' + Array.from({ length: 12 }, (_, i) => `<path d="M60 11v${i % 3 ? 5 : 9}" transform="rotate(${i * 30} 60 60)"/>`).join("") + '<path class="hand hour" d="M60 60V32"/><path class="hand minute" d="M60 60V20"/><path class="hand second" d="M60 68V18"/><circle cx="60" cy="60" r="4" class="pivot"/></svg>';
+// a laptop showing the real service pages (assets/img/screen-*.webp); each link below brings up its page
+const laptop = () => `<div class="device"><div class="laptop" aria-hidden="true"><div class="lid"><div class="screen">${S.map((s, i) => `<img src="assets/img/screen-${s.k}.webp" width="1080" height="675" alt="" loading="lazy"${i ? "" : ' class="on"'}>`).join("")}</div></div><div class="deck"></div></div>
+          <nav class="shows" aria-label="Service pages">${S.map((s, i) => `<a href="${s.file}"${i ? "" : ' class="on"'}>${ic(MAIN[s.k])}${s.nav}</a>`).join("")}</nav></div>`;
+// a wall clock: steel rim, printed dial, tapered hands with their own shadow, glass on top
+const clock = '<svg class="clock" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDFEFF"/><stop offset=".3" stop-color="#AEB8C5"/><stop offset=".52" stop-color="#EEF2F6"/><stop offset=".75" stop-color="#7F8B9B"/><stop offset="1" stop-color="#D5DCE4"/></linearGradient><linearGradient id="rim2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F6F8FA"/><stop offset="1" stop-color="#7A8696"/></linearGradient><radialGradient id="dial" cx=".42" cy=".34" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#F7F8FA"/><stop offset="1" stop-color="#DCE1E8"/></radialGradient><linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+  + '<circle cx="110" cy="110" r="106" fill="url(#rim)"/><circle cx="110" cy="110" r="97" fill="url(#rim2)"/><circle cx="110" cy="110" r="93" fill="url(#dial)"/>'
+  + Array.from({ length: 60 }, (_, i) => `<path d="M110 ${i % 5 ? "22v5" : "21v10"}" stroke="#1B2533" stroke-width="${i % 5 ? 1 : 3}" transform="rotate(${i * 6} 110 110)"/>`).join("")
+  + Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${(110 + 66 * Math.sin(a)).toFixed(1)}" y="${(110 - 66 * Math.cos(a) + 6.5).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="600" fill="#1B2533">${i + 1}</text>`; }).join("")
+  + '<g transform="translate(84 74) scale(.2)" fill="none"><path d="M48.850 46.140A22 22 0 1 1 48.850 17.860" stroke="#1A3766" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#FF7A1A"/></g><text x="98" y="84.500" font-size="10" font-weight="600" font-family="Sora, Arial, sans-serif" fill="#1A3766">corevix</text>'
+  + '<g class="casts"><path class="hand" d="M106 122l1.500-60h5l1.500 60z" fill="#1B2533"/></g><g class="casts"><path class="hand" d="M107 126l1.500-90h3l1.500 90z" fill="#1B2533"/></g><g class="casts"><g class="hand"><path d="M109.200 136h1.600l-.300-108h-1z" fill="#D9480F"/><rect x="107.500" y="124" width="5" height="16" rx="2.500" fill="#D9480F"/></g></g>'
+  + '<circle cx="110" cy="110" r="5.500" fill="#D9480F"/><circle cx="110" cy="110" r="2" fill="#7A2A08"/><path d="M28 96A83 83 0 0 1 150 37C118 52 62 62 28 96z" fill="url(#glass)"/></svg>';
 
 // the logo mark, large, for pages without a picture
 const orbit = '<svg class="orbit" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" class="track-ring"/><path pathLength="1" d="M314.900 296.400A150 150 0 1 1 314.900 103.600"/><circle cx="200" cy="200" r="42" class="core"/><g class="moon"><circle cx="390" cy="200" r="10"/></g></svg>';
@@ -242,10 +246,11 @@ ${S.map(s => `      <a href="${s.file}">${ic(MAIN[s.k])}<b>${s.nav}</b><span>${S
     <section class="gets mist">
       <h2 class="stretch">What you get with Corevix</h2>
       <div class="bento">
-        <div class="tile navy big"><div><h3>One team, four services</h3><p>Operations, support, software and automation, joined up behind your business.</p></div>${hub()}</div>
-        <div class="tile wide"><div><h3>Working to your hours</h3><p>Operational support tailored to international time zones, from our base in Gurugram.</p><p class="live-time"><b data-tz="Asia/Kolkata">--:--</b> in Gurugram now</p></div>${clock}</div>
-        <div class="tile">${ic("shield")}<h3>Registered and compliant</h3><p>An MSME-registered, GST-compliant enterprise.</p></div>
-        <div class="tile blue">${ic("person")}<h3>Dedicated people</h3><p>Technical executives who get to know your systems.</p></div>
+        <div class="tile navy big"><div><h3>One team, four services</h3><p>Operations, support, software and automation, joined up behind your business.</p></div>${laptop()}</div>
+        <div class="tile wide"><div><h3>Working to your hours</h3><p>Operational support tailored to international time zones, from our base in Gurugram.</p><p class="live-time"><b data-tz="Asia/Kolkata">--:--</b> in Gurugram now<span data-today></span></p>
+          <dl class="cities"><div><dt>New York</dt><dd><b data-tz="America/New_York">--:--</b></dd></div><div><dt>London</dt><dd><b data-tz="Europe/London">--:--</b></dd></div><div><dt>Dubai</dt><dd><b data-tz="Asia/Dubai">--:--</b></dd></div></dl></div>${clock}</div>
+        <div class="tile"><h3>Registered and compliant</h3><dl class="record"><div><dt>Founded</dt><dd>June 2026</dd></div><div><dt>Registration</dt><dd>MSME</dd></div><div><dt>Tax</dt><dd>GST compliant</dd></div><div><dt>Office</dt><dd><a href="${MAP}" target="_blank" rel="noopener">Sector 47, Gurugram</a></dd></div></dl></div>
+        <div class="tile blue"><h3>Dedicated people</h3><p>Technical executives who get to know your systems. Reach us directly.</p><div class="direct"><a href="${TEL}">${ic("phone")}${PHONE}</a><a href="mailto:${EMAIL}">${ic("mail")}${EMAIL.replace("@", "<wbr>@")}</a></div></div>
       </div>
     </section>
 

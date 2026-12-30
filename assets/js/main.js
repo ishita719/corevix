@@ -70,9 +70,20 @@
   var hands = $$(".clock .hand");
   function tick() {
     var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
-    [(p.hour % 12 + p.minute / 60) * 30, (p.minute + p.second / 60) * 6, p.second * 6].forEach(function (a, i) { hands[i].setAttribute("transform", "rotate(" + a + " 60 60)"); });
+    // angles keep growing through the day, so the second hand never swings backwards past twelve
+    var s = p.hour * 3600 + p.minute * 60 + p.second;
+    [s / 120, s / 10, s * 6].forEach(function (a, i) { hands[i].style.transform = "rotate(" + a + "deg)"; });
   }
   if (hands.length) { tick(); setInterval(tick, 1000); }
+  $$("[data-today]").forEach(function (t) { t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" }).format(new Date()); });
+  // the laptop goes through the four service pages twice, then rests; pointing at a service shows its page
+  var screens = $$(".screen img"), shows = $$(".shows a"), turn = 0, touched = false;
+  function show(n) { [screens, shows].forEach(function (set) { set.forEach(function (el, i) { el.classList.toggle("on", i === n); }); }); }
+  shows.forEach(function (a, i) { ["pointerenter", "focus"].forEach(function (e) { a.addEventListener(e, function () { touched = true; show(i); }); }); });
+  if (shows.length && !still) new IntersectionObserver(function (e, io) {
+    if (!e[0].isIntersecting) return; io.disconnect();
+    var t = setInterval(function () { if (touched || ++turn > 8) clearInterval(t); else show(turn % 4); }, 3500);
+  }, { threshold: .4 }).observe($(".laptop"));
   // on phones, zoom in so the words stay readable
   var phone = matchMedia("(max-width: 640px)");
   function fitScenes() {
