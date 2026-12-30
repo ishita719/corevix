@@ -25,22 +25,44 @@ const box = (x, y, w, h, c, r = 0, x2 = "") => `<rect x="${x}" y="${y}" width="$
 const shadow = (x, y, w, h, r) => [12, 10, 8, 6, 4, 2].map(g => box(x - g, y - g + 8, w + 2 * g, h + 2 * g, "#11296B", r + g, ' opacity=".025"')).join("");
 const card = (x, y, w, h) => shadow(x, y, w, h, 14) + box(x, y, w, h, "#fff", 14, ' stroke="#D8DFE8"');
 const tickIcon = (x, y, a, b) => `<g${A("show", a, b)}><circle cx="${x}" cy="${y}" r="10" fill="#1D3F94"/><path d="M${x - 4.5} ${y + .5}l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+// world map for the operations screen: land dots in 10 degree blocks, so main.js can light the ones in daylight
+const mapDots = (X, Y) => {
+  const land = eval(fs.readFileSync("assets/js/main.js", "utf8").match(/var LAND = (\[[\s\S]*?\])\.map/)[1]).map(s => { const n = s.split(",").map(Number), p = []; for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]); return p; });
+  const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+  const blocks = {};
+  for (let la = -43; la <= 71; la += 3) for (let lo = -168; lo <= 178; lo += 3) if (land.some(p => inside(p, lo, la))) { const k = [Math.floor(lo / 10) * 10 + 5, Math.floor(la / 10) * 10 + 5]; (blocks[k] = blocks[k] || []).push(`M${X(lo)} ${Y(la)}h0`); }
+  return Object.entries(blocks).map(([k, d]) => `<path data-at="${k}" d="${d.join("")}" stroke="#A9C0FA" stroke-width="2.600" stroke-linecap="round"/>`).join("");
+};
+// status lights over the rack picture, from the same list the closing band uses
+const rackLamps = (() => {
+  const w = {}; new Function("window", fs.readFileSync("assets/js/lights.js", "utf8"))(w); const a = w.COREVIX_LIGHTS.rack, out = [];
+  for (let i = 0; i < a.length && out.length < 90; i += 4) { const x = -84 + a[i] * 702, y = a[i + 1] * 440; if (x > 240 && x < 588) out.push(`<circle class="led" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(1.4, a[i + 2] * .3).toFixed(1)}" fill="${["#6FB4FF", "#5CF5A6", "#FFB457"][a[i + 3]]}" style="--n:${(out.length * 37 % 23) / 10}"/>`); }
+  return out.join("");
+})();
 const scenes = {
-  // Our own company record, tidied field by field: what arrives on the left, what we hand back on the right.
+  // A work desk whose monitor shows business hours around the world, live (clock, daylight and status are set in main.js).
   ops() {
-    const f = [["Company", "corevix  enterprises", BRAND], ["Phone", PHONE.replace(/^\+91|\D/g, ""), PHONE], ["Email", "CorevixEnterprises@GMAIL.com", EMAIL], ["Office", "sec 47 gurugram", "Sector 47, Gurugram"], ["Founded", "06/26", "June 2026"]];
-    return card(8, 8, 584, 424) + T(34, 50, "Company record", { z: 23, w: 700 }) + T(34, 86, "As received", { z: 16, c: "#566273" }) + T(286, 86, "After our check", { z: 16, w: 650, c: "#1D3F94" })
-      + box(272, 98, 306, 270, "#EEF2F9", 10)
-      + f.map(([k, raw, ok], i) => { const y = 104 + i * 53, t = .06 + i * .16; return `<path d="M34 ${y + 48}h544" stroke="#DBE2EA"/>` + T(34, y + 17, k, { z: 13, c: "#566273" }) + T(34, y + 37, raw, { z: 15, c: "#475366", x: ' xml:space="preserve" font-family="Consolas, Menlo, monospace"' }) + `<g${A("show", t, t + .14)}>` + T(286, y + 32, ok, { z: 17, w: 650 }) + `<circle cx="558" cy="${y + 26}" r="10" fill="#1D3F94"/><path d="M553.500 ${y + 26.5}l3 3 6-6.500" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`; }).join("")
-      + box(34, 392, 310, 8, "#E3E9F1", 4) + box(34, 392, 310, 8, "#1D3F94", 4, A("x", .06, .86)) + `<g${A("show", .86, .96)}>` + T(578, 402, f.length + " of " + f.length + " fields checked", { z: 17, w: 650, a: "end" }) + "</g>";
+    const X = lon => +(300 + (lon - 5) * 1.27).toFixed(1), Y = lat => +(152 - (lat - 13) * 1.27).toFixed(1);
+    const hub = [77, 28.5], spots = [["New York", "America/New_York", -74, 40.7], ["London", "Europe/London", 0, 51.5], ["Dubai", "Asia/Dubai", 55.3, 25.2], ["Gurugram", "Asia/Kolkata", ...hub], ["Sydney", "Australia/Sydney", 151.2, -33.9]];
+    const path = ([, , lo, la]) => { const x = X(lo), y = Y(la), hx = X(hub[0]), hy = Y(hub[1]); return `M${hx} ${hy}Q${((x + hx) / 2).toFixed(1)} ${(Math.min(y, hy) - Math.abs(x - hx) * .22).toFixed(1)} ${x} ${y}`; };
+    return '<clipPath id="desk-edge"><rect width="600" height="440" rx="18"/></clipPath><image href="assets/img/desk.webp" width="600" height="440" clip-path="url(#desk-edge)"/><rect x="65" y="22" width="470" height="274" fill="url(#panel-glow)"/><defs><linearGradient id="panel-glow" x1="0" y1="1" x2=".7" y2="0"><stop stop-color="#081742"/><stop offset="1" stop-color="#17378C"/></linearGradient></defs>'
+      + T(79, 45, "Business hours, live", { z: 15, w: 700, c: "#fff" }) + T(521, 45, "", { z: 12, c: "#C5D5FC", a: "end", x: ' data-live="utc"' })
+      + '<g class="map" fill="#A9C0FA">' + mapDots(X, Y) + "</g>"
+      + spots.filter(s => s[0] !== "Gurugram").map((s, i) => `<path pathLength="1" d="${path(s)}" fill="none" stroke="#86A6F0" stroke-width="1.500"${A("draw", .1 + i * .12, .4 + i * .12)}/>`).join("")
+      + spots.map(([n, , lo, la]) => `<circle cx="${X(lo)}" cy="${Y(la)}" r="${n === "Gurugram" ? 4.5 : 3.5}" fill="${n === "Gurugram" ? "#FF8A33" : "#fff"}"/>`).join("") + `<circle class="beacon" cx="${X(hub[0])}" cy="${Y(hub[1])}" r="5" fill="none" stroke="#FF8A33" stroke-width="1.500"/>`
+      + spots.map(([n, tz], i) => { const x = 75 + i * 91; return `<g${A("show", .3 + i * .1, .5 + i * .1)}>` + box(x, 228, 86, 60, "#fff", 6, ' fill-opacity=".09"') + T(x + 9, 244, n, { z: 12, c: "#D7E1FB" }) + T(x + 9, 263, "--:--", { z: 17, w: 700, c: "#fff", x: ` data-tz="${tz}"` }) + `<circle cx="${x + 12}" cy="277" r="3" fill="#7C97D3"/>` + T(x + 19, 281, "", { z: 11, c: "#D7E1FB", x: ` data-hours="${tz}"` }) + "</g>"; }).join("");
   },
-  // Measured in the visitor's own browser by main.js. Nothing here is a sample.
+  // Server rack with a check of this website, measured in the visitor's own browser by main.js.
   support() {
-    const row = (i, k, id) => { const y = 246 + i * 58; return `<g${A("show", .3 + i * .16, .46 + i * .16)}><path d="M34 ${y}h532" stroke="#DBE2EA"/>` + T(34, y + 36, k, { z: 19 }) + T(538, y + 35, "Checking", { z: 19, w: 650, a: "end", x: ` data-live="${id}"` }) + `<circle cx="558" cy="${y + 29}" r="6" fill="#B8C3D1" data-lamp="${id}"/></g>`; };
-    return card(8, 8, 584, 424) + T(34, 50, "Live check of this website", { z: 23, w: 700 }) + T(566, 50, "", { z: 16, c: "#566273", a: "end", x: ' data-live="at"' })
-      + box(34, 70, 532, 152, "#11296B", 10) + T(52, 98, "Response time", { z: 18, c: "#CCD4E1" }) + T(548, 104, "", { z: 28, w: 700, c: "#fff", a: "end", x: ' data-live="ping"' })
-      + '<path d="M52 128h496M52 164h496M52 200h496" stroke="#fff" stroke-opacity=".13"/><path class="ping-fill" fill="#86A6F0" fill-opacity=".16"/><path class="ping-line" fill="none" stroke="#C5D5FC" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><circle class="ping-dot" r="5" fill="#FF8A33" opacity="0"/>'
-      + row(0, "Connection", "link") + row(1, "Page ready in", "load") + row(2, "Files loaded", "files");
+    const facts = [["Connection", "link", 0], ["Page ready in", "load", 122], ["Files loaded", "files", 244]];
+    return '<defs><clipPath id="rack-edge"><rect x="8" y="8" width="584" height="424" rx="18"/></clipPath><linearGradient id="rack-shade" x1="0" y1="1" x2=".35" y2="0"><stop stop-color="#0B1C4D" stop-opacity=".85"/><stop offset="1" stop-color="#0B1C4D" stop-opacity="0"/></linearGradient></defs>'
+      + shadow(8, 8, 584, 424, 18) + '<g clip-path="url(#rack-edge)"><image href="assets/img/rack.webp" x="-84" y="0" width="702" height="440" preserveAspectRatio="xMidYMid slice"/>'
+      + rackLamps + '<rect width="600" height="440" fill="url(#rack-shade)"/></g>'
+      + `<g${A("rise", 0, .4)}>` + shadow(28, 200, 392, 212, 14) + box(28, 200, 392, 212, "#fff", 14)
+      + T(46, 230, "Live check of this website", { z: 17, w: 700 }) + T(402, 232, "", { z: 21, w: 700, c: "#1D3F94", a: "end", x: ' data-live="ping"' })
+      + T(46, 250, "Response time", { z: 13, c: "#566273" }) + T(402, 250, "", { z: 13, c: "#566273", a: "end", x: ' data-live="at"' })
+      + '<path d="M46 270h356M46 300h356M46 330h356" stroke="#DBE2EA"/><path class="ping-fill" fill="#1D3F94" fill-opacity=".1"/><path class="ping-line" fill="none" stroke="#1D3F94" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><circle class="ping-dot" r="5" fill="#FF7A1A" opacity="0"/>'
+      + facts.map(([k, id, x]) => `<circle cx="${51 + x}" cy="359" r="5" fill="#B8C3D1" data-lamp="${id}"/>` + T(62 + x, 364, k, { z: 13, c: "#566273" }) + T(46 + x, 388, "Checking", { z: 15, w: 650, x: ` data-live="${id}"` })).join("") + "</g>";
   },
   // Real details only: our services, contact details and stages, plus live local times (set in main.js).
   // Real details only: our services, contact details and stages, plus live local times (set in main.js).
@@ -75,15 +97,17 @@ const scenes = {
       + box(452, 386, 114, 28, ink, 7) + T(509, 405, "Send enquiry", { z: 13, w: 650, c: "#fff", a: "middle" }) + "</g>";
   },
   auto() {
-    const n = [[24, 60, "New request"], [226, 60, "Check details"], [428, 60, "Assign owner"], [428, 188, "Update records"], [226, 188, "Notify client"], [24, 188, "Add to report"]];
-    const links = ["M172 88H226", "M374 88H428", "M502 116V188", "M428 216H374", "M226 216H172"];
-    return '<g transform="translate(0 40)">' + links.map((d, i) => `<path d="${d}" stroke="#7C97D3" stroke-width="2" fill="none"/><path pathLength="1" d="${d}" stroke="#C5D5FC" stroke-width="3" fill="none"${A("draw", .1 + i * .17, .2 + i * .17)}/>`).join("")
-      + n.map(([x, y, t], i) => box(x, y, 148, 56, "#1A3A86", 8, ' stroke="#7C97D3"') + T(x + 74, y + 34, t, { z: 15, w: 600, c: "#CCD4E1", a: "middle" }) + `<g${A("fade", i * .17, .08 + i * .17)}>` + box(x, y, 148, 56, "#fff", 8) + T(x + 74, y + 34, t, { z: 15, w: 650, a: "middle" }) + "</g>").join("")
-      + `<circle class="runner" r="6" fill="#FF8A33"><animateMotion dur="7s" repeatCount="indefinite" path="M172 88H226M374 88H428M502 116V188M428 216H374M226 216H172"/></circle>`
-      + `<g${A("show", .9, 1)}>` + T(300, 306, "One request in. Every step handled.", { z: 17, w: 600, c: "#fff", a: "middle" }) + "</g></g>";
+    const n = [[10, 20, "New request", "mail"], [220, 20, "Check details", "search"], [430, 20, "Assign owner", "person"], [430, 220, "Update records", "data"], [220, 220, "Notify client", "chat"], [10, 220, "Add to report", "chart"]];
+    const links = ["M170 85H220", "M380 85H430", "M510 150V220", "M430 285H380", "M220 285H170"];
+    const face = (x, y, t, k, on) => box(x, y, 160, 130, on ? "#fff" : "#17337A", 14, on ? "" : ' stroke="#4A66B4"') + `<circle cx="${x + 80}" cy="${y + 50}" r="27" fill="${on ? "#E4EBFB" : "#234A9E"}"/><g transform="translate(${x + 66} ${y + 36}) scale(1.170)"><path d="${P[k]}" fill="none" stroke="${on ? "#1D3F94" : "#A9C0FA"}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></g>` + T(x + 80, y + 106, t, { z: 17, w: 650, a: "middle", c: on ? "#11296B" : "#C5D5FC" });
+    return links.map((d, i) => `<path d="${d}" stroke="#4A66B4" stroke-width="2" fill="none"/><path pathLength="1" d="${d}" stroke="#C5D5FC" stroke-width="3" fill="none"${A("draw", .1 + i * .17, .2 + i * .17)}/>`).join("")
+      + n.map(([x, y, t, k], i) => face(x, y, t, k) + `<g${A("fade", i * .17, .08 + i * .17)}>` + face(x, y, t, k, 1) + `<circle cx="${x + 142}" cy="${y + 18}" r="9" fill="#1F9D61"/><path d="M${x + 138} ${y + 18.5}l3 3 5.500-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("")
+      + `<circle class="runner" r="6" fill="#FF8A33"><animateMotion dur="7s" repeatCount="indefinite" path="M170 85H220M380 85H430M510 150V220M430 285H380M220 285H170"/></circle>`
+      + `<g${A("show", .9, 1)}>` + T(300, 400, "One request in. Every step handled.", { z: 19, w: 600, c: "#fff", a: "middle" }) + "</g>";
   }
 };
-const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${k === "web" ? ' data-small="158 66 432 366"' : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
+const SMALL = { web: "158 66 432 366", ops: "56 12 488 372", support: "10 118 428 312" };   // closer crops for phones
+const scene = (k, load) => `<svg class="scene" data-scene="${k}"${load ? ' data-onload=""' : ""}${SMALL[k] ? ` data-small="${SMALL[k]}"` : ""} viewBox="0 0 600 440" aria-hidden="true">${scenes[k]()}</svg>`;
 
 /* ---- Icons, one line style, 24 x 24 ---- */
 const P = {
@@ -287,11 +311,12 @@ ${cities.map(([c, z]) => `        <div class="city${c === "Gurugram" ? " home" :
       <p class="band-note"><span><i></i>Office hours, 9 am to 6 pm local time</span><span><i class="open"></i>Open at the time you picked</span><button class="now" type="button">Back to now</button></p>
     </section>
 
-    <section class="how white" id="how-it-works">
-      <h2 class="stretch">How we work with you</h2>
-      <div class="slats">
-${steps.map(([h, p], i) => `        <div class="slat${i ? "" : " on"}"><button type="button" aria-expanded="${!i}">${h}</button>${ic(["search", "doc", "wrench", "shield", "chart"][i])}<p>${p}</p></div>`).join("\n")}
-      </div>
+    <section class="how navy" id="how-it-works">
+      <div class="how-head"><h2 class="stretch">How we work with you</h2><p>Five clear steps, from the first call to steady day-to-day support.</p></div>
+      <ol class="flow">
+${steps.map(([h, p], i) => `        <li style="--n:${i}"><span class="node">${ic(["search", "doc", "wrench", "shield", "chart"][i])}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join("\n")}
+      </ol>
+      <a class="btn" href="contact.html">Start with a call or email</a>
     </section>
 
     <section class="faq white" id="faq">

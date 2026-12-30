@@ -48,7 +48,7 @@
 
   /* ---- Lists and details wipe in from the left, so each rule draws itself ---- */
   if (!still) (function () {
-    var items = $$(".row, .card, .tile, .dock a, .ask > p, .ask > .btn, .why li, .why h3, .why p, .faq details, .panel-copy > *:not(ul), .panel-copy li, .zones-head p, .band, .slats, .cta-links > *, .contact .field, .contact aside > *, .foot-cols > *");
+    var items = $$(".row, .card, .tile, .dock a, .ask > p, .ask > .btn, .why li, .why h3, .why p, .faq details, .panel-copy > *:not(ul), .panel-copy li, .zones-head p, .band, .how-head p, .how > .btn, .cta-links > *, .contact .field, .contact aside > *, .foot-cols > *");
     var io = new IntersectionObserver(function (es) {
       es.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
         var el = e.target; io.unobserve(el);
@@ -100,9 +100,8 @@
     });
     // small loops that keep a finished picture working: rows refill, tickets resolve, a light runs along each line
     $$('[data-a="x"], [data-a="fade"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
-    if (svg.dataset.scene === "ops") $$('[data-a="show"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i); });
     if (!still && svg.dataset.scene !== "auto") $$('[data-a="draw"]', svg).forEach(function (el) {
-      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FFD9B8" : "#BDCEFC"); el.after(light);
+      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FF8A33" : "#BDCEFC"); el.after(light);
     });
     return { svg: svg, panel: svg.closest(".panel"), p: -1, target: 1, seen: false, live: false, draw: function (p) {
       parts.forEach(function (a) {
@@ -214,17 +213,17 @@
     var put = function (id, text) { $('[data-live="' + id + '"]', svg).textContent = text; };
     var lamp = function (id, ok) { $('[data-lamp="' + id + '"]', svg).setAttribute("fill", ok ? "#1F9D61" : "#E8650A"); };
     var local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname), safe = location.protocol === "https:";
-    put("link", safe ? "Secure (HTTPS)" : local ? "Local preview" : "Not secure (HTTP)"); lamp("link", safe || local);
+    put("link", safe ? "Secure" : local ? "Connected" : "Not secure"); lamp("link", safe || local);
     function facts() {
       var n = performance.getEntriesByType("navigation")[0], ready = n ? n.domContentLoadedEventEnd : 0;
-      if (ready) { put("load", (ready / 1000).toFixed(2) + " seconds"); lamp("load", ready < 3000); }
+      if (ready) { put("load", (ready / 1000).toFixed(2) + " sec"); lamp("load", ready < 3000); }
       var got = performance.getEntriesByType("resource").filter(function (r) { return r.name.indexOf("?check=") < 0; }), bad = got.filter(function (r) { return r.responseStatus >= 400; }).length;
       put("files", got.length + 1 + (bad ? ", " + bad + " failed" : ", no errors")); lamp("files", !bad);
     }
     var times = [], asked = 0, timer = 0, seen = false;
     function plot() {
-      var top = Math.max.apply(null, times.concat(20)) * 1.15, pts = times.map(function (t, i) { return [52 + (i + 16 - times.length) * 496 / 15, 204 - t / top * 84]; }), d = "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L"), end = pts[pts.length - 1];
-      $(".ping-line", svg).setAttribute("d", d); $(".ping-fill", svg).setAttribute("d", d + "L" + end[0] + " 208L" + pts[0][0] + " 208Z");
+      var top = Math.max.apply(null, times.concat(20)) * 1.15, pts = times.map(function (t, i) { return [46 + (i + 16 - times.length) * 356 / 15, 330 - t / top * 62]; }), d = "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L"), end = pts[pts.length - 1];
+      $(".ping-line", svg).setAttribute("d", d); $(".ping-fill", svg).setAttribute("d", d + "L" + end[0] + " 332L" + pts[0][0] + " 332Z");
       var dot = $(".ping-dot", svg); dot.setAttribute("cx", end[0]); dot.setAttribute("cy", end[1]); dot.setAttribute("opacity", 1);
     }
     function ping() {
@@ -409,22 +408,28 @@
     setInterval(function () { if (live) glide(home()); }, 60000);
   })();
 
-  /* ---- Steps: slats open one after another until someone takes over ---- */
-  var slats = $$(".slat");
-  if (slats.length) (function () {
-    var at = 0, timer = 0, taken = false, wrap = $(".slats");
-    function open(i) { at = i; slats.forEach(function (s, j) { s.classList.toggle("on", i === j); $("button", s).setAttribute("aria-expanded", i === j); }); }
-    slats.forEach(function (s, i) {
-      var take = function () { taken = true; clearInterval(timer); wrap.classList.remove("auto"); open(i); };
-      $("button", s).addEventListener("click", take);
-      $("button", s).addEventListener("focus", take);
-      s.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") take(); });
-    });
-    if (!still) new IntersectionObserver(function (e) {
-      clearInterval(timer); wrap.classList.toggle("auto", e[0].isIntersecting && !taken);
-      if (e[0].isIntersecting && !taken) timer = setInterval(function () { open((at + 1) % slats.length); }, 3600);
-    }, { threshold: .4 }).observe($(".slats"));
-  })();
+  /* ---- Steps: the line runs from one step to the next, lighting each in turn ---- */
+  var flow = $(".flow");
+  if (flow && !still) {
+    flow.classList.add("wait");
+    new IntersectionObserver(function (e) { if (e[0].isIntersecting) flow.classList.replace("wait", "run"); flow.classList.toggle("off", !e[0].isIntersecting); }, { threshold: .25 }).observe(flow);
+  }
+
+  /* ---- Operations screen: daylight on the map and who is in office hours now ---- */
+  $$('[data-scene="ops"]').forEach(function (svg) {
+    function now() {
+      var d = new Date(), R = Math.PI / 180, day = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
+      var dec = -23.44 * Math.cos((day + 10) / 365.25 * 2 * Math.PI) * R, noon = (12 - d.getUTCHours() - d.getUTCMinutes() / 60) * 15;
+      $$("[data-at]", svg).forEach(function (p) { var a = p.dataset.at.split(","), up = Math.sin(a[1] * R) * Math.sin(dec) + Math.cos(a[1] * R) * Math.cos(dec) * Math.cos((a[0] - noon) * R); p.setAttribute("opacity", (.32 + .68 * clamp(up * 3 + .5, 0, 1)).toFixed(2)); });
+      $$("[data-hours]", svg).forEach(function (t) {
+        var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.hours, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+        var rest = /Sat|Sun/.test(p.weekday), open = !rest && +p.hour >= 9 && +p.hour < 18;
+        t.textContent = rest ? "Weekend" : open ? "In hours" : "After hours"; t.previousElementSibling.setAttribute("fill", open ? "#5CF5A6" : "#7C97D3");
+      });
+      $('[data-live="utc"]', svg).textContent = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(d) + " UTC";
+    }
+    now(); setInterval(now, 15000);
+  });
 
   /* ---- Enquiry form: writes the message in the visitor's own email app or WhatsApp ---- */
   var form = $("#enquiry");
