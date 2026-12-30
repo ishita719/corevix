@@ -1,10 +1,11 @@
 # Corevix Enterprises website
 
-The marketing website for Corevix Enterprises, a digital services company in New Delhi offering:
+The marketing website for Corevix Enterprises, an IT services and back-end operational support firm in Gurugram, India, serving overseas corporate clients:
 
-- **Truck dispatch** for carriers in Canada and the US
-- **Remote assistants** for admin, customer support and back-office work
-- **Software on demand**: web apps, mobile apps, dashboards and automation
+- **Back-End Operational Support**
+- **IT & Technical Support**
+- **Web & Application Solutions**
+- **Process & Workflow Automation**
 
 It is a static site with plain HTML, CSS and JavaScript. There is no build step, no framework and no dependencies, so it can be hosted anywhere.
 
@@ -12,18 +13,19 @@ It is a static site with plain HTML, CSS and JavaScript. There is no build step,
 
 1. **Add your contact details.** Open `assets/js/main.js` and fill in the `CONTACT` block at the top (email, phone, WhatsApp). Empty values stay hidden. The contact form only sends once at least an email or WhatsApp number is set.
 2. **Set your domain** in the page `<head>` tags if you want canonical URLs and a sitemap (see below).
-3. **Check the service details** (regions, equipment types, tools, pricing wording) match how you actually work.
+3. **Check the supporting text** on the service pages and the FAQ matches how you work.
 
 ## Pages
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home: hero with live load board, services, how dispatch works, who we work with, FAQ |
-| `truck-dispatch.html` | Truck dispatch services |
-| `remote-assistants.html` | Remote assistant services |
-| `custom-software.html` | Software on demand |
-| `about.html` | Story, mission, vision, values |
-| `contact.html` | Enquiry form (sends by email or WhatsApp) and contact details |
+| `index.html` | Home: hero with sample operations desk, core services, how we work, world clocks, FAQ |
+| `back-end-operations.html` | Back-End Operational Support |
+| `it-support.html` | IT & Technical Support |
+| `web-applications.html` | Web & Application Solutions |
+| `process-automation.html` | Process & Workflow Automation |
+| `about.html` | About us and company details |
+| `contact.html` | Enquiry form (sends by email or WhatsApp) and registered address |
 | `404.html` | Page-not-found page |
 
 ## Structure
@@ -31,7 +33,7 @@ It is a static site with plain HTML, CSS and JavaScript. There is no build step,
 ```
 assets/
   css/styles.css   All styles. Brand colours and fonts are CSS variables at the top.
-  js/main.js       Contact details, menu, animations, live load board, contact form
+  js/main.js       Contact details, menu, animations, operations desk, world clocks, contact form
   img/             Logo, favicons, social share image (og-image.png)
 robots.txt
 ```
@@ -45,8 +47,9 @@ The site follows the Corevix Brand Book v1.0 (Core Orbit logo):
 
 ## Common edits
 
-- **Header and footer** are repeated in each HTML file. Change all seven files when you edit them.
-- **The load board in the hero** uses sample lanes and rates, labelled as sample data. Edit them in `index.html` and in the `lanes` list in `assets/js/main.js`.
+- **Header and footer** are repeated in each HTML file. Change all eight files when you edit them.
+- **The operations desk in the hero** shows sample tasks, labelled as sample data. Edit them in `index.html` and in the `tasks` list in `assets/js/main.js`.
+- **The registered address** appears in the footer of every page, on `about.html`, on `contact.html` and in the FAQ and structured data in `index.html`.
 
 ## Domain, canonical URLs and sitemap
 

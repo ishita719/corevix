@@ -107,18 +107,6 @@
     targets.forEach(function (el) { vio.observe(el); });
   }
 
-  /* Rotating word in the hero headline */
-  var rot = document.querySelector(".rotator");
-  if (rot && !reduce) {
-    var words = rot.children, idx = 0;
-    setInterval(function () {
-      var cur = words[idx]; idx = (idx + 1) % words.length; var next = words[idx];
-      cur.classList.remove("on"); cur.classList.add("out");
-      next.classList.remove("out"); next.classList.add("on");
-      setTimeout(function () { cur.classList.remove("out"); }, 600);
-    }, 2600);
-  }
-
   /* Scroll progress bar */
   var bar = document.createElement("div");
   bar.className = "scroll-progress"; bar.setAttribute("aria-hidden", "true");
@@ -207,27 +195,6 @@
     hero.addEventListener("pointerleave", function () { mock.style.removeProperty("--ry"); mock.style.removeProperty("--rx"); });
   }
 
-  /* Solutions filter */
-  var chips = document.querySelectorAll("[data-filter]");
-  var products = document.querySelectorAll(".product[data-cat]");
-  var count = document.querySelector("[data-count]");
-  function applyFilter(cat) {
-    var shown = 0;
-    products.forEach(function (p) {
-      var match = cat === "all" || p.dataset.cat === cat;
-      p.hidden = !match;
-      if (match) shown++;
-    });
-    chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.filter === cat)); });
-    if (count) count.textContent = "Showing " + shown + " solution" + (shown === 1 ? "" : "s");
-  }
-  if (chips.length) {
-    chips.forEach(function (c) { c.addEventListener("click", function () { applyFilter(c.dataset.filter); }); });
-    var fromHash = (location.hash || "").replace("#", "");
-    var valid = Array.prototype.some.call(chips, function (c) { return c.dataset.filter === fromHash; });
-    applyFilter(valid ? fromHash : "all");
-  }
-
   /* Contact form: compose the enquiry and hand it to WhatsApp or email */
   var form = document.getElementById("enquiry-form");
   if (form) {
@@ -259,7 +226,6 @@
         v("company") ? "Company: " + v("company") : "",
         v("country") ? "Country: " + v("country") : "",
         "Interested in: " + v("interest"),
-        v("budget") ? "Fleet size: " + v("budget") : "",
         "",
         v("message")
       ].filter(function (l, i, arr) { return l !== "" || (arr[i - 1] !== ""); }).join("\n");
@@ -269,7 +235,7 @@
     form.querySelectorAll("[data-send]").forEach(function (b) { b.hidden = !CONTACT[b.dataset.send]; });
     if (!channels.length) {
       var note = form.querySelector("[data-send-note]");
-      if (note) note.textContent = "Online enquiries open soon. Please check back shortly.";
+      if (note) note.textContent = "Online enquiries open soon. Until then, you can write to us at our registered address.";
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -341,38 +307,55 @@
     }
   }
 
-  /* Live load board (sample data): new loads keep getting booked */
-  var loadList = document.querySelector('[data-live="loads"]');
-  if (loadList && !reduce) {
-    var lanes = [
-      ["Calgary, AB", "Vancouver, BC", "Reefer", 2600], ["Edmonton, AB", "Saskatoon, SK", "Flatbed", 1350],
-      ["Mississauga, ON", "Detroit, MI", "Dry van", 1250], ["Montreal, QC", "Halifax, NS", "Dry van", 3100],
-      ["Regina, SK", "Winnipeg, MB", "Reefer", 1500], ["Hamilton, ON", "Buffalo, NY", "Flatbed", 980],
-      ["Ottawa, ON", "Quebec City, QC", "Dry van", 1150], ["Vancouver, BC", "Seattle, WA", "Reefer", 1400]
+  /* Operations desk (sample data): tasks move from New to In progress to Done */
+  var taskList = document.querySelector('[data-live="tasks"]');
+  if (taskList) {
+    var rowHtml = function (t) { return '<span class="task">' + t[0] + '</span><span class="meta">' + t[1] + " · " + t[2] + '</span><span class="st st--new">New</span>'; };
+    var tasks = [
+      ["Check client records", "Operations", "Sydney"], ["Fix email sign-in", "IT support", "London"],
+      ["Update web portal", "Applications", "New York"], ["Set up task tracker", "Automation", "Dubai"],
+      ["Send status report", "Operations", "London"], ["Add a new user", "IT support", "Sydney"],
+      ["Organise documents", "Automation", "New York"], ["Review app updates", "Applications", "Dubai"]
     ];
-    var count = 6, gross = 14820, li = 0;
-    var cEl = document.querySelector('[data-live="count"]'), gEl = document.querySelector('[data-live="gross"]');
-    var bookedEl = document.querySelector('[data-live="booked"]'), chip = document.querySelector(".fc-1");
-    var bump = function (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); };
-    setInterval(function () {
+    var done = 24, ti = 0;
+    var doneEl = document.querySelector('[data-live="count"]'), doneTask = document.querySelector('[data-live="done-task"]'), chip = document.querySelector(".fc-1");
+    if (!reduce) setInterval(function () {
       if (document.hidden) return;
-      var l = lanes[li++ % lanes.length];
-      count += 1; gross += l[3];
-      // age the existing rows: Booked -> In transit -> Delivered
-      loadList.querySelectorAll(".st").forEach(function (s) {
-        if (s.textContent === "In transit") { s.textContent = "Delivered"; s.className = "st st--delivered"; }
-        else if (s.textContent === "Booked") { s.textContent = "In transit"; s.className = "st st--intransit"; }
+      taskList.querySelectorAll("li").forEach(function (li) {
+        var s = li.querySelector(".st");
+        li.classList.remove("is-new");
+        if (s.textContent === "In progress") {
+          s.textContent = "Done"; s.className = "st st--done"; done += 1;
+          if (doneTask) doneTask.textContent = li.querySelector(".task").textContent;
+        } else if (s.textContent === "New") { s.textContent = "In progress"; s.className = "st st--progress"; }
       });
       var row = document.createElement("li");
-      row.className = "is-new";
-      row.innerHTML = '<span class="lane"><b>' + l[0] + "</b><i>→</i><b>" + l[1] + '</b></span><span class="eq">' + l[2] + '</span><span class="rate">$' + l[3].toLocaleString("en-CA") + '</span><span class="st st--booked">Booked</span>';
-      loadList.insertBefore(row, loadList.firstChild);
-      while (loadList.children.length > 3) loadList.removeChild(loadList.lastChild);
-      cEl.textContent = count; bump(cEl);
-      gEl.textContent = gross.toLocaleString("en-CA"); bump(gEl);
-      if (bookedEl) bookedEl.textContent = l[0].split(",")[0] + " → " + l[1].split(",")[0];
+      row.className = "is-new"; row.innerHTML = rowHtml(tasks[ti++ % tasks.length]);
+      taskList.insertBefore(row, taskList.firstChild);
+      while (taskList.children.length > 3) taskList.removeChild(taskList.lastChild);
+      doneEl.textContent = done; doneEl.classList.remove("bump"); void doneEl.offsetWidth; doneEl.classList.add("bump");
       if (chip) { chip.classList.remove("ping"); void chip.offsetWidth; chip.classList.add("ping"); }
     }, 3600);
+  }
+
+  /* World clocks: real local times */
+  var clockEls = document.querySelectorAll("[data-tz]");
+  if (clockEls.length && window.Intl) {
+    var clocks = Array.prototype.map.call(clockEls, function (el) {
+      return { el: el, fmt: new Intl.DateTimeFormat("en-GB", { timeZone: el.dataset.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "long", hourCycle: "h23" }) };
+    });
+    var tick = function () {
+      var now = new Date();
+      clocks.forEach(function (c) {
+        var p = {}; c.fmt.formatToParts(now).forEach(function (x) { p[x.type] = x.value; });
+        var h = +p.hour, m = +p.minute, s = +p.second;
+        var turn = function (sel, deg) { c.el.querySelector(sel).setAttribute("transform", "rotate(" + deg + " 50 50)"); };
+        turn(".c-h", (h % 12) * 30 + m / 2); turn(".c-m", m * 6 + s / 10); turn(".c-s", s * 6);
+        c.el.querySelector(".c-time").textContent = p.hour + ":" + p.minute;
+        if (!c.el.classList.contains("clock--home")) c.el.querySelector(".c-day").textContent = p.weekday;
+      });
+    };
+    tick(); setInterval(tick, 1000);
   }
 
   /* Section headings: split words for a slide-up reveal */
@@ -417,13 +400,6 @@
       btn.addEventListener("pointerleave", function () { btn.style.transform = ""; });
     });
   }
-
-  /* Animate products back in when the filter changes */
-  chips.forEach(function (c) {
-    c.addEventListener("click", function () {
-      products.forEach(function (p) { if (!p.hidden) { p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop"); } });
-    });
-  });
 
   /* Page transitions between internal pages */
   if (!reduce) {
