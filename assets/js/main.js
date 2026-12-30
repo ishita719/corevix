@@ -91,7 +91,7 @@
     $$('[data-a="x"], [data-a="fade"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
     if (svg.dataset.scene === "ops") $$('[data-a="show"]', svg).forEach(function (el, i) { el.style.setProperty("--n", i % 4); });
     if (!still && svg.dataset.scene !== "auto") $$('[data-a="draw"]', svg).forEach(function (el) {
-      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FFD9B8" : "#9BE3DE"); el.after(light);
+      var light = el.cloneNode(); light.removeAttribute("data-a"); light.setAttribute("class", "light"); light.setAttribute("stroke", svg.dataset.scene === "ops" ? "#FFD9B8" : "#B5D4FB"); el.after(light);
     });
     return { svg: svg, panel: svg.closest(".panel"), p: -1, target: 1, seen: false, live: false, draw: function (p) {
       parts.forEach(function (a) {
@@ -223,7 +223,7 @@
       var small = W < 700;
       ctx.textAlign = side < 0 ? "right" : "left";
       ctx.font = "600 " + (small ? 13 : 15) + "px Archivo, sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(name, p[0] + side * 12, p[1] - 4);
-      ctx.font = "500 " + (small ? 12 : 14) + "px Archivo, sans-serif"; ctx.fillStyle = "#A9E2DE"; ctx.fillText(time, p[0] + side * 12, p[1] + 13);
+      ctx.font = "500 " + (small ? 12 : 14) + "px Archivo, sans-serif"; ctx.fillStyle = "#BFD9FA"; ctx.fillText(time, p[0] + side * 12, p[1] + 13);
     }
     function trace(path, a, b) {
       ctx.beginPath(); var pen = false;
@@ -236,8 +236,8 @@
     function draw() {
       cl = Math.cos((lon + extra + leanX) * RAD); sl = Math.sin((lon + extra + leanX) * RAD); ct = Math.cos((tilt + leanY) * RAD); st = Math.sin((tilt + leanY) * RAD);
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#102B4B"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-      ctx.strokeStyle = "rgba(169,226,222,.45)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#234A85"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(191,217,250,.45)"; ctx.lineWidth = 1.5; ctx.stroke();
       var size = clamp(R / 210, 1.7, 3.4);
       // dots that share a shade are filled together, which keeps the turn smooth
       var shades = {};
@@ -245,7 +245,7 @@
         var p = project(v);
         if (p[2] < .02 || p[1] > H + 4 || p[0] < -4 || p[0] > W + 4) return;
         var light = Math.round(clamp((v[0] * sun[0] + v[1] * sun[1] + v[2] * sun[2]) * 3 + .5, 0, 1) * 10) / 10, edge = Math.ceil(Math.min(1, p[2] * 4) * 5) / 5;
-        var key = "rgba(" + Math.round(112 + 80 * light) + "," + Math.round(150 + 86 * light) + "," + Math.round(184 + 48 * light) + "," + ((.65 + .35 * light) * edge).toFixed(2) + ")";
+        var key = "rgba(" + Math.round(140 + 70 * light) + "," + Math.round(170 + 60 * light) + "," + Math.round(214 + 38 * light) + "," + ((.65 + .35 * light) * edge).toFixed(2) + ")";
         var path = shades[key] || (shades[key] = new Path2D()), s = size * (.45 + .55 * p[2]);
         path.moveTo(p[0] + s, p[1]); path.arc(p[0], p[1], s, 0, 7);
       });

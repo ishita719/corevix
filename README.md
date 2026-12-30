@@ -25,7 +25,7 @@ Edits made directly in the HTML files are lost the next time the script runs. Se
 
 ## Design
 
-- **Colours:** navy `#0B1F3A`, teal `#0B6E78`, mist `#E9F3F3`, white. Saffron `#FF7A1A` is a small accent only
+- **Colours:** navy `#1A3766`, blue `#2B67BD`, sky `#BFD9FA`, white. Saffron `#FF7A1A` is the accent, for main buttons and small highlights
 - **Type:** Archivo. The logo keeps its own Sora lettering
 - **Hero:** a globe drawn on canvas. Daylight and city times are real; the coastline is a simplified dot pattern. Cities are listed in `assets/js/main.js`
 - **Depth:** lit colour fields, one icon set (`P` in `tools/build-pages.js`), and layered cards
